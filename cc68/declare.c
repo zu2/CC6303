@@ -1117,15 +1117,17 @@ static void ParseTypeSpec (DeclSpec* D, long Default, TypeCode Qualifiers)
 
 
 
-static Type* ParamTypeCvt (Type* T)
-/* If T is an array, convert it to a pointer else do nothing. Return the
-** resulting type.
-*/
+static void ParamTypeCvt (SymEntry* Sym)
+/* Array and function parameters are passed as pointers. */
 {
+    Type* T = Sym->Type;
     if (IsTypeArray (T)) {
         T->C = T_PTR;
+    } else if (IsTypeFunc (T)) {
+        Sym->Type = PointerTo (T);
+        TypeFree (T);
+        Sym->Flags &= ~SC_FUNC;
     }
-    return T;
 }
 
 
@@ -1208,7 +1210,8 @@ static void ParseOldStyleParamList (FuncDesc* F)
                     */
                     if (Sym->Flags & SC_DEFTYPE) {
                         /* Found it, change the default type to the one given */
-                        ChangeSymType (Sym, ParamTypeCvt (Decl.Type));
+                        ChangeSymType (Sym, Decl.Type);
+                        ParamTypeCvt (Sym);
                         /* Reset the "default type" flag */
                         Sym->Flags &= ~SC_DEFTYPE;
                     } else {
@@ -1285,7 +1288,8 @@ static void ParseAnsiParamList (FuncDesc* F)
         ParseAttribute (&Decl);
 
         /* Create a symbol table entry */
-        Sym = AddLocalSym (Decl.Ident, ParamTypeCvt (Decl.Type), Decl.StorageClass, 0);
+        Sym = AddLocalSym (Decl.Ident, Decl.Type, Decl.StorageClass, 0);
+        ParamTypeCvt (Sym);
 
         /* Add attributes if we have any */
         SymUseAttr (Sym, &Decl);
