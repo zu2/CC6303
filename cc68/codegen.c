@@ -3492,8 +3492,6 @@ void g_lateadjustSP (unsigned label)
 {
     NotViaX();
     if (CPU == CPU_6800) {
-        /* On the 6800 it inlines to 14 bytes, on 6803+
-           to only 9 */
         AddCodeLine("ldx #%s",LocalLabelName (label));
         AddCodeLine("jsr lateadjustsp");
         InvalidateX();
@@ -3501,6 +3499,7 @@ void g_lateadjustSP (unsigned label)
         AddCodeLine ("sts @tmp");
         LoadD("@tmp", 0);
         AddD(LocalLabelName (label), 0);
+        StoreD("@tmp", 0);
         AddCodeLine ("lds @tmp");
         InvalidateX();
     }

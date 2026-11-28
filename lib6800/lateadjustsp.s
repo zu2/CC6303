@@ -12,5 +12,9 @@ lateadjustsp:
 	adca ,x
 	staa @tmp
 	stab @tmp+1
+	tsx
+	ldx ,x		; save the return address before changing SP
 	lds @tmp
-	rts
+	ins
+	ins
+	jmp ,x
