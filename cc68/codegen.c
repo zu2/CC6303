@@ -2724,7 +2724,7 @@ void g_addeqind (unsigned flags, unsigned offs, unsigned long val)
             else
                 AddCodeLine("addb #$%04X", (unsigned char)val);
             AddCodeLine("stab $%02X,x", offs);
-            AddCodeLine("clra");
+            g_regchar (flags);
             break;
 
         case CF_INT:
@@ -2929,15 +2929,14 @@ void g_subeqind (unsigned flags, unsigned offs, unsigned long val)
     switch (flags & CF_TYPEMASK) {
 
         case CF_CHAR:
-            /* TODO: No need to care about sign extension ? */
             DToX();
-            AddCodeLine ("clra");
             AddCodeLine ("ldab $%02X,x", offs);
             if (val == 1)
                 AddCodeLine("decb");
             else
                 AddCodeLine ("subb #$%02X", (unsigned char)val);
             AddCodeLine ("stab $%02X,x", offs);
+            g_regchar (flags);
             break;
 
         case CF_INT:
