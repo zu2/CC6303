@@ -1779,7 +1779,8 @@ static void PostInc (ExprDesc* Expr)
         /* This doesn't work well because it ends up in X - we actually need
            the caller to try this via X - but the peephole can often clean
            it up */
-        if (CPU != CPU_6800 && CanLoadViaX(Flags, Expr) && CanStoreViaX(Flags, Expr) && size <= 2) {
+        if ((Flags & CF_TYPEMASK) == CF_INT && size <= 2 &&
+            CanLoadViaX(Flags, Expr) && CanStoreViaX(Flags, Expr)) {
             LoadExprX(CF_NONE, Expr);
             g_inc(Flags | CF_CONST | CF_FORCECHAR | CF_USINGX, size);
             StoreX(Expr, 0);
@@ -1853,7 +1854,8 @@ static void PostDec (ExprDesc* Expr)
         /* This doesn't work well because it ends up in X - we actually need
            the caller to try this via X - but the peephole can often clean
            it up */
-        if (CanLoadViaX(Flags, Expr) && CanStoreViaX(Flags, Expr) && size <= 2) {
+        if ((Flags & CF_TYPEMASK) == CF_INT && size <= 2 &&
+            CanLoadViaX(Flags, Expr) && CanStoreViaX(Flags, Expr)) {
             LoadExprX(CF_NONE, Expr);
             g_dec(Flags | CF_CONST | CF_FORCECHAR | CF_USINGX, size);
             StoreX(Expr, 0);
