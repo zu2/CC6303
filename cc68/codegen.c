@@ -1462,10 +1462,12 @@ void g_getstatic (unsigned flags, uintptr_t label, long offs)
 
         case CF_INT:
             if (flags & CF_USINGX) {
-                    InvalidateX();
-                    AddCodeLine ("ldx %s", lbuf);
-            }
-            else
+                InvalidateX();
+                AddCodeLine ("ldx %s", lbuf);
+            } else if (CPU == CPU_6800 && (flags & CF_TEST)) {
+                AddCodeLine ("ldab %s", lbuf);
+                AddCodeLine ("orab %s+1", lbuf);
+            } else
                 LoadD(lbuf, 0);
             break;
 
