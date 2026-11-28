@@ -3644,7 +3644,6 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
             }
             g_typecast (CommonFlags, flags & ~CF_FORCECHAR);
             Gen->Func (CommonFlags | CF_CONST, Val);
-            g_typecast (flags, CommonFlags);
         } else {
             Gen->Func (flags | CF_CONST, Expr2.IVal);
         }
@@ -3677,7 +3676,7 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
 		Gen->Func (g_typeadjust (flags, TypeOf (Expr2.Type)), 0);
 	}
     }
-    if (Gen->Tok == TOK_SHL_ASSIGN && IsTypeChar (Expr->Type)) {
+    if (IsTypeChar (Expr->Type)) {
         g_typecast (flags, CF_INT);
     }
     Store (Expr, 0);
