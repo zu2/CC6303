@@ -33,11 +33,11 @@ typedef uint32_t uintmax_t;
 #define INT8_MAX	127
 #define UINT8_MAX	255
 
-#define INT16_MIN	(-32768)
+#define INT16_MIN	(-32767 - 1)
 #define INT16_MAX	32767
 #define UINT16_MAX	65535
 
-#define INT32_MIN	-(2147483648)
+#define INT32_MIN	(-2147483647L - 1L)
 #define INT32_MAX	2147483647
 #define UINT32_MAX	4294967295
 
