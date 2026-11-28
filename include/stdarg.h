@@ -8,6 +8,7 @@
 typedef unsigned char *va_list;
 
 #define va_start(__ap, __last)	((__ap) = (va_list)(&(__last)))
+#define va_copy(__dest, __src)	((void)((__dest) = (__src)))
 #define va_end(__ap)
 
 #define va_arg(__ap, __type)	(*((__type *)(void *)(__ap -= sizeof(__type))))

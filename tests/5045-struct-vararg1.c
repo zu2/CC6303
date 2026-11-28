@@ -8,17 +8,17 @@ static int check(int marker, ...)
 {
     va_list ap, pos;
     struct S s;
-    int before, after;
+    int before, after, size;
 
     va_start(ap, marker);
     before = va_arg(ap, int);
-    pos = ap;
+    va_copy(pos, ap);
     s = va_arg(ap, struct S);
-    if (pos != ap + 1)
-        return 1;
+    size = pos - ap;
+    va_end(pos);
     after = va_arg(ap, int);
     va_end(ap);
-    return before != 0x1234 || s.a != 0x81 || after != 0xA5;
+    return size != 1 || before != 0x1234 || s.a != 0x81 || after != 0xA5;
 }
 
 int main(void)
