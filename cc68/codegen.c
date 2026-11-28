@@ -835,18 +835,6 @@ static void XToD(void)
 }
 
 
-/* Generate the value of an offset from the stack base. We don't have to
-   worry about reach */
-
-static int GenOffsetIndirect(int Offs)
-{
-    /* Frame pointer argument */
-    if (Offs > 0 && FramePtr)
-        return Offs + 2;
-    Offs -= StackPtr;
-    return Offs;
-}
-
 /* Generate an offset from the stack into X. We try and minimise the
    required code by using off,x for smaller offsets and maths only
    for bigger ones. The maths for really big offsets is horrible so don't
@@ -2693,10 +2681,14 @@ void g_addeqlocal (unsigned flags, int Offs, unsigned long val)
             if (flags & CF_CONST) {
                 g_getimmed (flags, val, 0);
             }
-            InvalidateX();
-            Offs = GenOffsetIndirect(Offs);
-            AssignX(Offs);
-            AddCodeLine ("jsr laddeqysp");
+            if (FramePtr && Offs > 0) {
+                GenOffset(CF_LONG, Offs, 1, 1);
+                AddCodeLine ("jsr laddeq");
+            } else {
+                InvalidateX();
+                AssignX(Offs - StackPtr);
+                AddCodeLine ("jsr laddeqysp");
+            }
             break;
 
         default:
@@ -2905,10 +2897,14 @@ void g_subeqlocal (unsigned flags, int Offs, unsigned long val)
             if (flags & CF_CONST) {
                 g_getimmed (flags, val, 0);
             }
-            InvalidateX();
-            Offs = GenOffsetIndirect(Offs);
-            AssignX(Offs);
-            AddCodeLine ("jsr lsubeqysp");
+            if (FramePtr && Offs > 0) {
+                GenOffset(CF_LONG, Offs, 1, 1);
+                AddCodeLine ("jsr lsubeq");
+            } else {
+                InvalidateX();
+                AssignX(Offs - StackPtr);
+                AddCodeLine ("jsr lsubeqysp");
+            }
             break;
 
         default:
