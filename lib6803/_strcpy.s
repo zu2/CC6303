@@ -4,7 +4,7 @@
 
 	.export _strcpy
 
-	.setcpu 6303
+	.setcpu 6803
 	.code
 
 _strcpy:

@@ -4,7 +4,7 @@
 
 	.export _strcat
 
-	.setcpu 6303
+	.setcpu 6803
 	.code
 
 _strcat:
