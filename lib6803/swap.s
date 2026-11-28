@@ -6,9 +6,10 @@
 	.export swapstk
 
 swapstk:
-	pulx
+	tsx
+	ldx 2,x
 	stx @tmp
-	psha
-	pshb
+	tsx
+	std 2,x
 	ldd @tmp
 	rts
