@@ -1723,7 +1723,7 @@ void g_leasp (unsigned Flags, int Offs)
         InvalidateX();	/* OPTIMIZE: rework off existing X if we can */
         AddCodeLine("tsx");
         if (Offs >= 255) {
-            AddCodeLine("ldab #$255");
+            AddCodeLine("ldab #255");
             while(Offs >= 255) {
                 AddCodeLine("abx");
                 Offs -= 255;
