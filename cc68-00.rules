@@ -2535,7 +2535,7 @@ L%3
 =
 	ldab %1
 	andb %2
-	jsr bnegax
+	jsr bnega
 
 #
 #	Trivial for calls
