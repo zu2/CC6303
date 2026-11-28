@@ -5654,10 +5654,9 @@ void g_initstatic (unsigned InitLabel, unsigned VarLabel, unsigned Size)
             g_getimmed (CF_USINGX |CF_INT | CF_UNSIGNED | CF_CONST, Size, 0);
             AddCodeLine ("pshx");
         }
-        AddCodeLine ("jsr %s", GetLabelName (CF_EXTERNAL, (uintptr_t) "memcpy", 0, 0));
-        PullX(0);
-        PullX(0);
-        PullX(0);
+        g_call(CF_FIXARGC, "memcpy", 0);
+        if (CPU != CPU_6800)
+            g_drop(6, 0);
     }
 }
 
