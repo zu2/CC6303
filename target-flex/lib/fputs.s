@@ -41,10 +41,10 @@ nextchar:
 		jsr fcb_to_errno
 		ldaa #$FF
 		tab
-		rts
+		jmp ret4
 done:		ldab #1
 		clra
-		rts
+		jmp ret4
 ;
 ; For puts as we don't support freopen we know stdout is console. Now it may
 ; be that FLEX has a redirected console but it sorts that bit out		
