@@ -93,10 +93,12 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType)
     /* Remember the old type */
     OldType = Expr->Type;
 
-    /* If we're converting to void, we're done. Note: This does also cover a
-    ** conversion void -> void.
-    */
+    /* Discard the value, but keep the read of a volatile scalar. */
     if (IsTypeVoid (NewType)) {
+        if (ED_IsLVal (Expr) && IsQualVolatile (OldType) &&
+            (IsClassInt (OldType) || IsTypePtr (OldType))) {
+            LoadExpr (CF_NONE, Expr);
+        }
         ED_MakeRVal (Expr);     /* Never an lvalue */
         goto ExitPoint;
     }
