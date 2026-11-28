@@ -2947,11 +2947,9 @@ void g_subeqind (unsigned flags, unsigned offs, unsigned long val)
             StoreDViaX(offs);
             break;
         case CF_LONG:
-            InvalidateX();
-            AddCodeLine ("jsr pushd");          /* Push the address */
-            push (CF_PTR);                      /* Correct the internal sp */
+            g_push (CF_PTR, 0);
             g_getind (flags, offs);             /* Fetch the value */
-            g_dec (flags, val);                 /* Increment value in primary */
+            g_dec (flags, val);                 /* Decrement value in primary */
             g_putind (flags, offs);             /* Store the value back */
             break;
 
