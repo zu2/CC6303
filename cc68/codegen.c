@@ -2658,9 +2658,8 @@ void g_addeqlocal (unsigned flags, int Offs, unsigned long val)
             /* FALLTHROUGH */
 
         case CF_INT:
-            Offs = GenOffset(flags, Offs, (flags & CF_CONST) ? 0 : 1, 0);
             /* Uninline the usual 6800 case */
-            if ((flags & CF_CONST) && Offs == 0 && CPU == CPU_6800) {
+            if ((flags & CF_CONST) && Offs == StackPtr && CPU == CPU_6800) {
                 if (val < 256) {
                     AddCodeLine ("ldab #$%02X", (unsigned char)val);
                     AddCodeLine ("jsr addtotosb");
@@ -2668,8 +2667,10 @@ void g_addeqlocal (unsigned flags, int Offs, unsigned long val)
                     AssignD(val, 0);
                     AddCodeLine ("jsr addtotos");
                 }
+                XState = XSTATE_VALID; /* addtotos leaves X at the top of stack */
                 break;
             }
+            Offs = GenOffset(flags, Offs, (flags & CF_CONST) ? 0 : 1, 0);
             if (flags & CF_CONST)
                 AssignD(val, 0);
             AddDViaX(Offs);
