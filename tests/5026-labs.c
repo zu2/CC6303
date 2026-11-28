@@ -1,4 +1,4 @@
-long labs(long);
+#include <stdlib.h>
 
 int main(void)
 {
