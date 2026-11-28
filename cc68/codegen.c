@@ -1472,9 +1472,10 @@ void g_getstatic (unsigned flags, uintptr_t label, long offs)
         case CF_LONG:
             if (flags & CF_TEST) {
                 NotViaX();
-                LoadD(lbuf, 2);
+                AddCodeLine ("ldab %s", lbuf);
                 AddCodeLine ("orab %s+1", lbuf);
-                AddCodeLine ("orab %s+0", lbuf);
+                AddCodeLine ("orab %s+2", lbuf);
+                AddCodeLine ("orab %s+3", lbuf);
             } else {
                 LoadD(lbuf, 0);
                 StoreD("@sreg", 0);
