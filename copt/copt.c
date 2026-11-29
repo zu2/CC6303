@@ -39,6 +39,7 @@ int labnum[LASTLAB - FIRSTLAB + 1]; /* unique label numbers */
 
 struct lnode {
     char* l_text;
+    char *l_code, *l_comment;
     struct lnode *l_prev, *l_next;
 };
 
@@ -122,11 +123,26 @@ char* install(char* str)
 void insert(char* s, struct lnode* p)
 {
     struct lnode* n;
+    char *comment;
 
     n = (struct lnode*)malloc(sizeof *n);
     if (n == NULL)
         error("insert: out of memory\n");
-    n->l_text = s;
+    n->l_text = n->l_code = s;
+    n->l_comment = NULL;
+    for (comment = s; (comment = strchr(comment, ';')); ++comment) {
+        char code[MAXLINE];
+        size_t len = comment - s;
+        if (len && s[len - 1] != ' ' && s[len - 1] != '\t')
+            continue;
+        n->l_comment = install(comment);
+        while (len && (s[len - 1] == ' ' || s[len - 1] == '\t'))
+            --len;
+        memcpy(code, s, len);
+        code[len] = '\0';
+        n->l_code = install(code);
+        break;
+    }
     connect(p->l_prev, n);
     connect(n, p);
 }
@@ -525,7 +541,7 @@ struct lnode* opt(struct lnode* r)
             } else {
 //                fprintf(stderr, "Matching '%s', '%s'.\n",
 //                    c->l_text, p->l_text);
-                if (!match(c->l_text, p->l_text, vars))
+                if (c->l_comment != p->l_comment || !match(c->l_code, p->l_code, vars))
                     break;
                 c = c->l_prev;
                 ++lines;
@@ -646,7 +662,8 @@ int main(int argc, char** argv)
 #else
     getlst(stdin, "", &head, &tail);
 #endif
-    head.l_text = tail.l_text = "";
+    head.l_code = tail.l_code = head.l_text = tail.l_text = "";
+    head.l_comment = tail.l_comment = NULL;
 
     pass = 0;
     do {

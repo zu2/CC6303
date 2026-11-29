@@ -21,8 +21,8 @@
 
 
 # Double exchanges
-	xgdx; XtoD
-	xgdx; DtoX
+	xgdx ; XtoD
+	xgdx ; DtoX
 =
 	;
 
@@ -246,19 +246,19 @@
 	jne %2
 
 # Make exchange and push more efficient
-	xgdx; XtoD
+	xgdx ; XtoD
 	pshb
 	psha
 =
 	pshx
-	xgdx; XtoD
+	xgdx ; XtoD
 
-	xgdx; DtoX
+	xgdx ; DtoX
 	pshb
 	psha
 =
 	pshx
-	xgdx; XtoD
+	xgdx ; XtoD
 
 # Useful overlaps to spot
 	clrb
@@ -388,7 +388,7 @@
 #	we then load D but might need a hint adding
 	pula
 	pulb
-	xgdx; DtoX
+	xgdx ; DtoX
 =
 	pulx
 

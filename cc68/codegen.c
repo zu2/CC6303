@@ -812,7 +812,7 @@ static void DToX(void)
             AddCodeLine("ldx @tmp");
             break;
         default:
-            AddCodeLine("xgdx; DtoX");	/* Comments to help optimizer tracking */
+            AddCodeLine("xgdx ; DtoX");	/* Comments to help optimizer tracking */
             break;
     }
     InvalidateX();
@@ -829,7 +829,7 @@ static void XToD(void)
             LoadD("@tmp", 0);
             break;
         default:
-            AddCodeLine("xgdx; XtoD");
+            AddCodeLine("xgdx ; XtoD");
             break;
     }
 }
