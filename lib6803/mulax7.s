@@ -10,7 +10,6 @@ mulax7:
 	std @tmp1
 	lsld
 	lsld
-	addd @tmp1
-	addd @tmp1
-	addd @tmp1
+	lsld
+	subd @tmp1
 	rts
