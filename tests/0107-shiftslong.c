@@ -82,5 +82,9 @@ int main(int argc, char *argv[])
         return 16;
     if (rshifteql(0x10001, 9) != 0x80)
         return 17;
+    if (rshiftu(0x01020304UL, 0) != 0x01020304UL)
+        return 18;
+    if (rshiftequl(0x89ABCDEFUL, 0) != 0x89ABCDEFUL)
+        return 19;
     return 0;
 }

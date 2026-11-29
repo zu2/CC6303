@@ -4,7 +4,7 @@ OBJ += lsave.o lsubeq.o ltest.o lxor.o lucmp.o makebool.o
 OBJ += mulax10.o mulax12.o mulax3.o mulax5.o mulax6.o mulax7.o mulax9.o
 OBJ += multiply32x32.o negeax.o pop2.o pop4.o directpage.o
 OBJ += shlax.o shleax.o shrax.o shr.o _strcpy.o sub.o swap.o
-OBJ += tosasleax.o
+OBJ += tosasleax.o dtox.o tosshreax.o laddeqstatic16.o
 OBJ += tosasreax.o tosdivax.o tosshlax.o tossubeax.o tosudivax.o tosumulax.o
 OBJ += tosdiveax.o tosmodeax.o tosudiveax.o tosumodeax.o
 
@@ -21,8 +21,8 @@ OBJ += _longjmp.o _setjmp.o
 
 # Compiler helpers shared by the 6800 and 6803.
 OBJ += ../lib6800/asr.o ../lib6800/asrax.o ../lib6800/asrax8.o ../lib6800/asreax.o
-OBJ += ../lib6800/shreax.o ../lib6800/shreax8.o ../lib6800/tosshreax.o
-OBJ += ../lib6800/dtox.o ../lib6800/jumpx.o ../lib6800/laddeqstatic16.o ../lib6800/tosumodax.o
+OBJ += ../lib6800/shreax.o ../lib6800/shreax8.o
+OBJ += ../lib6800/jumpx.o ../lib6800/tosumodax.o
 OBJ += ../lib6800/leq.o ../lib6800/lne.o ../lib6800/lge.o ../lib6800/lgt.o ../lib6800/lle.o ../lib6800/llt.o
 OBJ += ../lib6800/luge.o ../lib6800/lugt.o ../lib6800/lule.o ../lib6800/lult.o
 OBJ += ../lib6800/toseqax.o ../lib6800/tosneax.o ../lib6800/tosgeax.o
