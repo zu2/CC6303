@@ -8,26 +8,36 @@
 	.setcpu 6803
 	.code
 
-; For 6303 it might be faster to load into D, shift in D using X as the
-; count (as we can xgdx it in)
-tosaslax:				; negative shift is not defined
-					; anyway
+tosaslax:
 tosshlax:
-	clra				; shift of > 15 is meaningless
+	tstb
+	beq pop2get
 	cmpb #15
 	bgt shiftout
 	tsx
-shloop:
-	tstb
+	cmpb #8
+	blo word
+	subb #8
+	stab @tmp
+	ldaa 3,x
+	clrb
+	bra check
+word:
+	stab @tmp
+	ldd 2,x
+check:
+	tst @tmp
 	beq shiftdone
-	lsl 3,x
-	rol 2,x
-	decb
-	bra shloop
+shloop:
+	asld
+	dec @tmp
+	bne shloop
+shiftdone:
+	jmp pop2
 shiftout:
 	ldd @zero
-	std 2,x
-shiftdone:
+	jmp pop2
+
 ;
 ;	Like pop2 but used when the result ends up in situ
 ;
