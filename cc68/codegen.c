@@ -366,7 +366,7 @@ static void PullX(int nv)
 {
     if (CPU == CPU_6800) {
         if (nv) {
-            int offs = GenTSXByte(1);
+            int offs = GenTSXWord(0);
             AddCodeLine("ldx $%02X,x", offs);
             InvalidateX();
         }
@@ -4015,7 +4015,7 @@ void g_or (unsigned flags, unsigned long val)
     switch (flags & CF_TYPEMASK) {
         case CF_CHAR:
             if (flags & CF_FORCECHAR) {
-                offs = GenTSXByte(1);
+                offs = GenTSXByte(0);
                 AddCodeLine ("orab $%02X,x", offs);
                 AddCodeLine ("ins");
                 pop(flags);
@@ -4023,7 +4023,7 @@ void g_or (unsigned flags, unsigned long val)
             }
             /* Fall through */
         case CF_INT:
-            offs = GenTSXWord(1);
+            offs = GenTSXWord(0);
             AddCodeLine ("orab $%02X+1,x", offs);
             AddCodeLine ("oraa $%02X,x", offs);
             PullX(0);
@@ -4092,7 +4092,7 @@ void g_xor (unsigned flags, unsigned long val)
     switch (flags & CF_TYPEMASK) {
         case CF_CHAR:
             if (flags & CF_FORCECHAR) {
-                offs = GenTSXByte(1);
+                offs = GenTSXByte(0);
                 AddCodeLine ("eorb $%02X,x", offs);
                 AddCodeLine ("ins");
                 pop(flags);
@@ -4100,7 +4100,7 @@ void g_xor (unsigned flags, unsigned long val)
             }
             /* Fall through */
         case CF_INT:
-            offs = GenTSXWord(1);
+            offs = GenTSXWord(0);
             AddCodeLine ("eorb $%02X+1,x", offs);
             AddCodeLine ("eora $%02X,x", offs);
             PullX(0);
@@ -4205,7 +4205,7 @@ void g_and (unsigned Flags, unsigned long Val)
     switch (Flags & CF_TYPEMASK) {
         case CF_CHAR:
             if (Flags & CF_FORCECHAR) {
-                offs = GenTSXByte(1);
+                offs = GenTSXByte(0);
                 AddCodeLine ("andb $%02X,x", offs);
                 AddCodeLine ("ins");
                 pop(Flags);
@@ -4213,7 +4213,7 @@ void g_and (unsigned Flags, unsigned long Val)
             }
             /* Fall through */
         case CF_INT:
-            offs = GenTSXWord(1);
+            offs = GenTSXWord(0);
             AddCodeLine ("andb $%02X+1,x", offs);
             AddCodeLine ("anda $%02X,x", offs);
             PullX(0);
@@ -4755,7 +4755,7 @@ void g_eq (unsigned flags, unsigned long val)
     switch (flags & CF_TYPEMASK) {
         case CF_CHAR:
             if (flags & CF_FORCECHAR) {
-                offs = GenTSXByte(1);
+                offs = GenTSXByte(0);
                 AddCodeLine ("subb $%02X,x", offs);
                 AddCodeLine("ins");
                 AddCodeLine ("jsr booleqc");
@@ -4765,7 +4765,7 @@ void g_eq (unsigned flags, unsigned long val)
             /* Fall through */
         case CF_INT:
             if (CPU != CPU_6800) {
-                offs = GenTSXByte(1);
+                offs = GenTSXWord(0);
                 SubDViaX(offs);
                 PullX(0);
                 AddCodeLine ("jsr booleq");
@@ -4834,7 +4834,7 @@ void g_ne (unsigned flags, unsigned long val)
     switch (flags & CF_TYPEMASK) {
         case CF_CHAR:
             if (flags & CF_FORCECHAR) {
-                offs = GenTSXByte(1);
+                offs = GenTSXByte(0);
                 AddCodeLine ("subb $%02X,x", offs);
                 AddCodeLine ("ins");
                 AddCodeLine ("jsr boolnec");
@@ -4844,7 +4844,7 @@ void g_ne (unsigned flags, unsigned long val)
             /* Fall through */
         case CF_INT:
             if (CPU != CPU_6800) {
-                offs = GenTSXByte(1);
+                offs = GenTSXWord(0);
                 SubDViaX(offs);
                 PullX(0);
                 AddCodeLine ("jsr boolne");
@@ -4998,7 +4998,7 @@ void g_lt (unsigned flags, unsigned long val)
                 }
             case CF_INT:
                 if (CPU != CPU_6800) {
-                    offs = GenTSXByte(1);
+                    offs = GenTSXWord(0);
                     StoreD("@tmp", 0);
                     LoadDViaX(offs);
                     PullX(0);
@@ -5136,7 +5136,7 @@ void g_le (unsigned flags, unsigned long val)
                 }
             case CF_INT:
                 if (CPU != CPU_6800) {
-                    offs = GenTSXByte(1);
+                    offs = GenTSXWord(0);
                     StoreD("@tmp", 0);
                     LoadDViaX(offs);
                     PullX(0);
@@ -5291,7 +5291,7 @@ void g_gt (unsigned flags, unsigned long val)
                 }
             case CF_INT:
                 if (CPU != CPU_6800) {
-                    offs = GenTSXByte(1);
+                    offs = GenTSXWord(0);
                     StoreD("@tmp", 0);
                     LoadDViaX (offs);
                     PullX(0);
@@ -5457,7 +5457,7 @@ void g_ge (unsigned flags, unsigned long val)
                 }
             case CF_INT:
                 if (CPU != CPU_6800) {
-                    offs = GenTSXByte(1);
+                    offs = GenTSXWord(0);
                     StoreD("@tmp", 0);
                     LoadDViaX (offs);
                     PullX(0);
