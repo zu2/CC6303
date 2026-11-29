@@ -1,4 +1,5 @@
 OBJ = divide.o laddeq.o lsubeq.o tosudivax.o directpage.o
+OBJ += _memchr.o _memrchr.o _strchr.o
 
 all: lib6303.a
 
