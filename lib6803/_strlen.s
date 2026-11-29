@@ -1,19 +1,17 @@
-
-
 	.setcpu 6803
 	.code
 	.export _strlen
-
-
 _strlen:
 	tsx
 	ldx 2,x
-	clra
-	clrb
-cl:	tst ,x
-	beq to_rts
+loop:
+	tst ,x
+	beq done
 	inx
-	addd @one
-	bra cl
-to_rts:
+	bra loop
+done:
+	stx @tmp
+	tsx
+	ldd @tmp
+	subd 2,x
 	rts
