@@ -994,19 +994,19 @@ static int GenOffset(unsigned Flags, int Offs, int save_d, int exact)
     case 258:
     case 3:
         AddCodeLine("inx");
-        ModifyX(1);
+        ModifyX(-1);
         Offs--;
         /* Falls through */
     case 257:
     case 2:
         AddCodeLine("inx");
-        ModifyX(1);
+        ModifyX(-1);
         Offs--;
         /* Falls through */
     case 256:
     case 1:
         AddCodeLine("inx");
-        ModifyX(1);
+        ModifyX(-1);
         Offs--;
         /* Falls through */
     default: ;
@@ -4563,20 +4563,20 @@ void g_inc (unsigned flags, unsigned long val)
             if (flags & CF_USINGX) {
                 if (val == 1) {
                     AddCodeLine("inx");
-                    ModifyX(1);
+                    ModifyX(-1);
                     break;
                 }
                 if (val == 2) {
                     AddCodeLine("inx");
                     AddCodeLine("inx");
-                    ModifyX(2);
+                    ModifyX(-2);
                     break;
                 }
                 if (val == 3) {
                     AddCodeLine("inx");
                     AddCodeLine("inx");
                     AddCodeLine("inx");
-                    ModifyX(3);
+                    ModifyX(-3);
                     break;
                 }
                 if (val == 4) {
@@ -4584,7 +4584,7 @@ void g_inc (unsigned flags, unsigned long val)
                     AddCodeLine("inx");
                     AddCodeLine("inx");
                     AddCodeLine("inx");
-                    ModifyX(4);
+                    ModifyX(-4);
                     break;
                 }
                 NotViaX();
@@ -4644,20 +4644,20 @@ void g_dec (unsigned flags, unsigned long val)
             if (flags & CF_USINGX) {
                 if (val == 1) {
                     AddCodeLine("dex");
-                    ModifyX(-1);
+                    ModifyX(1);
                     break;
                 }
                 if (val == 2) {
                     AddCodeLine("dex");
                     AddCodeLine("dex");
-                    ModifyX(-2);
+                    ModifyX(2);
                     break;
                 }
                 if (val == 3) {
                     AddCodeLine("dex");
                     AddCodeLine("dex");
                     AddCodeLine("dex");
-                    ModifyX(-3);
+                    ModifyX(3);
                     break;
                 }
                 if (val == 4) {
@@ -4665,7 +4665,7 @@ void g_dec (unsigned flags, unsigned long val)
                     AddCodeLine("dex");
                     AddCodeLine("dex");
                     AddCodeLine("dex");
-                    ModifyX(-4);
+                    ModifyX(4);
                     break;
                 }
                 NotViaX();
