@@ -984,6 +984,9 @@ static int GenOffset(unsigned Flags, int Offs, int save_d, int exact)
             AddCodeLine("pulb");
         InvalidateX();
     }
+    if (!exact && Offs + s <= 255)
+        return Offs;
+
     /* Make sure we are fully reachable. That means being within 254/255
        for a non exact request, or within 3 for an exact one. We do the final
        tidy up with inx */
