@@ -704,6 +704,10 @@ static void help(FILE *fp)
 	"  -I dir\t\t\tSet an include directory search path\n"
 	"  -L dir\t\t\tSet an library directory search path\n"
 	"  -M\t\t\t\tMap file\n"
+	"  -O\t\t\t\tOptimize code\n"
+	"  -Oi\t\t\t\tOptimize code, inline more code\n"
+	"  -Or\t\t\t\tOptimize code, enable register variables\n"
+	"  -Os\t\t\t\tOptimize code, inline some standard functions\n"
 	"  -S\t\t\t\tStop after the compile stage\n"
 	"  -X\t\t\t\tKeep temp\n"
 	"  -c\t\t\t\tStop after the assemble stage\n"
@@ -720,6 +724,7 @@ static void help(FILE *fp)
 	"  --bss-name seg\t\tSet the name of the BSS segment\n"
 	"  --check-stack\t\t\tGenerate stack overflow checks\n"
 	"  --code-name seg\t\tSet the name of the CODE segment\n"
+	"  --codesize N\t\t\tAccept larger code by factor N%%\n"
 	"  --data-name seg\t\tSet the name of the DATA segment\n"
 	"  --debug\t\t\tDebug mode\n"
 	"  --help\t\t\tShow this help and exit\n"
@@ -835,6 +840,7 @@ static char *passopts[] = {
 	"*bss-name",
 	" check-stack",
 	"*code-name",
+	"*codesize",
 	"*data-name",
 	" debug",
 	" inline-stdfuncs",
@@ -949,6 +955,9 @@ int main(int argc, char *argv[])
 			uniopt(*p);
 			help(stdout);
 			exit(0);
+		case 'O':
+			append_obj(&ccargs, *p, 0);
+			break;
 		case 'o':
 			if (target != NULL) {
 				fprintf(stderr,

@@ -75,9 +75,18 @@ your `$PATH`:
 | `-c` `-S` `-E` | Stop after the assemble, compile or preprocess stage |
 | `-o name` | Name the output file |
 | `-M` | Write a map file |
+| `-O` | Optimize code |
+| `-Oi` | Optimize code, inline more code |
+| `-Or` | Optimize code, enable register variables |
+| `-Os` | Optimize code, inline some standard functions |
+| `--codesize N` | Set the code size factor in percent (default: 100; `-Oi` sets 200) |
 | `--start-addr addr` | Set the link base address (see #12). This overrides the target default |
 | `--zp-addr addr` | Set the zero page base address. This overrides the target default |
 | `--bin` | Also write a `.bin` file. See below |
+
+The optimization options follow cc65. `-Os` means standard function
+inlining, not size-first optimization. The letters can be combined, as in
+`-Oirs`.
 
 `-t` sets the cpu as well: mc10 selects 6803, flex and bm select 6800.
 
