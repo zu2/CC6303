@@ -14,8 +14,18 @@ static int check_load(void)
     return buf[255] != 0;
 }
 
+static int check_near_load(void)
+{
+    char buf[256];
+    buf[253] = 'B';
+    buf[255] = 'A';
+    return buf[253] != 'B';
+}
+
 int main(void)
 {
+    if (check_near_load())
+        return 3;
     if (check_store())
         return 1;
     if (check_load())
