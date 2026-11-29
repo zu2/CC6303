@@ -51,8 +51,7 @@ tosumuleax:
 		ldaa 9,x
 		ldab @tmp
 		mul
-		addb 2,x	; add in the existing
-		adca 1,x
+		addd 1,x	; add in the existing
 		std 1,x
 		bcc norip16
 		inc ,x		; carry into the top byte
@@ -60,8 +59,7 @@ norip16:
 		ldaa 8,x
 		ldab @tmp	; again
 		mul
-		addb 1,x
-		adca ,x
+		addd ,x
 		std ,x
 		ldaa 7,x
 		ldab @tmp
@@ -77,8 +75,7 @@ norip16:
 		beq is_done
 		ldaa 9,x
 		mul
-		addb 1,x
-		adca ,x
+		addd ,x
 		std ,x
 		ldaa 8,x
 		ldab @sreg+1

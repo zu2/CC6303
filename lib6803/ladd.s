@@ -16,9 +16,8 @@ tosaddeax:
 	tsx
 	addd	4,x
 	std	@tmp
-	ldab	3,x
+	ldd	2,x
 	adcb	@sreg+1
-	ldaa	2,x
 	adca	@sreg
 	std	@sreg
 	ldd	@tmp

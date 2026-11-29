@@ -13,14 +13,11 @@ laddeqstatic16:
 		std 2,x
 		pshb
 		psha
-		ldab 1,x
+		ldd ,x
 		adcb #0
-		stab 1,x
-		stab @sreg+1
-		ldaa ,x
 		adca #0
-		staa ,x
-		staa @sreg
+		std ,x
+		std @sreg
 		pula
 		pulb
 		rts
