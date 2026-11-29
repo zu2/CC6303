@@ -88,6 +88,9 @@ The optimization options follow cc65. `-Os` means standard function
 inlining, not size-first optimization. The letters can be combined, as in
 `-Oirs`.
 
+`cc68 -E input.c` writes the preprocessed source to `input.i`.
+Use `cc68 -E -o output.i input.c` to choose the output file, as in cc65.
+
 `-t` sets the cpu as well: mc10 selects 6803, flex and bm select 6800.
 
 ld6800 pads its output from address 0 up to the base address. `--bin` writes a

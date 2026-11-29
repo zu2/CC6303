@@ -486,6 +486,15 @@ void convert_c_to_s(char *path)
 	}
 	add_argument_list(NULL, &ccargs);
 	add_argument(path);
+	if (last_phase == 1) {
+		add_argument("-E");
+		if (target != NULL) {
+			add_argument("-o");
+			add_argument(target);
+		}
+		run_command();
+		return;
+	}
 	t = xstrdup(path, 0);
 	tmp = pathmod(t, ".c", ".@", 0);
 	if (tmp == NULL)
@@ -509,20 +518,6 @@ void convert_S_to_s(char *path)
 	add_argument("-E");
 	redirect_in(path);
 	redirect_out(pathmod(path, ".S", ".s", 1));
-	run_command();
-}
-
-void preprocess_c(char *path)
-{
-	build_arglist(CMD_CC);
-
-	add_argument("-E");
-	add_argument_list("-I", &inclist);
-	add_argument_list("-D", &deflist);
-	add_argument(path);
-	/* Weird one .. -E goes to stdout */
-	if (last_phase != 1)
-		redirect_out(pathmod(path, ".c", ".%", 0));
 	run_command();
 }
 
@@ -645,20 +640,13 @@ void sequence(struct obj *i)
 		i->type = TYPE_s;
 		i->used = 1;
 	}
-	if (i->type == TYPE_C && last_phase == 1) {
-		preprocess_c(i->name);
-		i->type = TYPE_C_pp;
-		i->used = 1;
-	}
-	if (last_phase == 1)
-		return;
 //	printf("2:Processing %s %d\n", i->name, i->type);
 	if (i->type == TYPE_C_pp || i->type == TYPE_C) {
 		convert_c_to_s(i->name);
 		i->type = TYPE_s;
 		i->used = 1;
 	}
-	if (last_phase == 2)
+	if (last_phase <= 2)
 		return;
 //	printf("3:Processing %s %d\n", i->name, i->type);
 	if (i->type == TYPE_s) {
@@ -1052,7 +1040,7 @@ int main(int argc, char *argv[])
 		fatal();
 	}
 
-	if (target == NULL)
+	if (target == NULL && last_phase != 1)
 		target = "a.out";
 	if (only_one_input && c_files > 1)
 		one_input();
