@@ -404,16 +404,6 @@
 	pshb
 	;invalid DP
 
-# Where logic tells us clr is not needed
-	suba %1
-	sbcb %2
-	jne %2
-	clra
-=
-	suba %1
-	sbcb %2
-	jne %2
-
 # Useful overlaps to spot
 	clrb
 	pshb
@@ -836,38 +826,6 @@ L%3
 =
 	jsr storedpush
 
-
-# Subtract cleanup
-#
-	ldab _%2
-	ldaa _%1
-	tsx
-	stab @tmp+1
-	staa @tmp
-	ldab $00+1,x
-	ldaa $00,x
-	ins
-	ins
-	subb @tmp
-	sbca @tmp+1
-=
-	subb _%2
-	sbca _%1
-
-	ldab #%2
-	ldaa #%1
-	tsx
-	stab @tmp+1
-	staa @tmp
-	ldab $00+1,x
-	ldaa $00,x
-	ins
-	ins
-	subb @tmp
-	sbca @tmp+1
-=
-	subb #%2
-	sbca #%1
 
 #
 #	8bit post increment (not matching ? FIXME)
@@ -1714,17 +1672,6 @@ L%3
 	clra
 	stab %2,x
 
-# The very common 'push top of stack' forms (being careful that X may not be
-# S)
-	tsx
-	ldab $00+1,x
-	ldaa $00,x
-	pshb
-	psha
-=
-	jsr pshtop
-	tsx
-
 #
 #	The next batch need expanding to cover cases where they are followed
 #	by ld/clr a/b pairs.
@@ -2202,19 +2149,6 @@ L%3
 	ldx %1,x
 	ldab %2,x
 	ldaa %2+1,x
-
-	jsr pshindxv%1
-	ldab #%2
-	ldaa #%1
-	jsr dopulx
-	stab %3+1,x
-	staa %3,x
-=
-	ldx %1,x
-	ldab #%2
-	ldaa #%1
-	stab %3+1,x
-	staa %3,x
 
 #
 #	8bit initialize of a local into space just created
