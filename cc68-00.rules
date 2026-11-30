@@ -1894,16 +1894,6 @@ L%3
 	ldaa %2,x
 
 #
-#	Store TOS then Push TOS
-#
-	stab $01,x
-	staa $00,x
-	pshb
-	psha
-=
-	jsr storepushtop
-
-#
 #	Load of TOS
 #
 	tsx
@@ -1983,17 +1973,6 @@ L%3
 	staa $00,x
 =
 	jsr storetos
-
-#
-#	tos = call then push it
-#
-	tsx
-	stab $01,x
-	staa $00,x
-	pshb
-	psha
-=
-	jsr storetospush
 
 #
 #	Minor optimisation for pushing and loading
