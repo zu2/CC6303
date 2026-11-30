@@ -2143,26 +2143,6 @@ L%3
 	pshb
 
 #
-#	More addition rules
-#
-	ldab %2
-	ldaa %1
-	pshb
-	psha
-	tsx
-	ldab %4
-	ldaa %3
-	addb $01,x
-	adca $00,x
-	ins
-	ins
-=
-	ldab %2
-	ldaa %1
-	addb %3
-	adca %4
-
-#
 #	Setting a static
 #
 	ldab #%1
