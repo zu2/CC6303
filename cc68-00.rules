@@ -1652,8 +1652,7 @@ L%3
 	ldx _%1
 	ldab #%2
 	clra
-	stab %3+1,x
-	staa %3,x
+	stab %3,x
 
 	ldab _%1+1
 	ldaa _%1
