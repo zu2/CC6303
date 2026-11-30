@@ -1462,17 +1462,18 @@ void g_getstatic (unsigned flags, uintptr_t label, long offs)
                via D */
             NotViaX();
             if ((flags & CF_FORCECHAR) || (flags & CF_TEST)) {
-                AddCodeLine ("ldab %s", lbuf);   /* load A from the label */
+                AddCodeLine ("ldab %s", lbuf);
+            } else if (flags & CF_UNSIGNED) {
+                AddCodeLine ("ldab %s", lbuf);
+                AddCodeLine ("clra");
             } else {
                 AddCodeLine ("clra");
-                AddCodeLine ("ldab %s", lbuf);   /* load A from the label */
-                if (!(flags & CF_UNSIGNED)) {
-                    /* Must sign extend */
-                    unsigned L = GetLocalLabel ();
-                    AddCodeLine ("bpl %s", LocalLabelName (L));
-                    AddCodeLine ("coma");
-                    g_defcodelabel (L);
-                }
+                AddCodeLine ("ldab %s", lbuf);
+                /* Must sign extend */
+                unsigned L = GetLocalLabel ();
+                AddCodeLine ("bpl %s", LocalLabelName (L));
+                AddCodeLine ("coma");
+                g_defcodelabel (L);
             }
             break;
 
@@ -1525,15 +1526,16 @@ void g_getlocal (unsigned Flags, int Offs)
         case CF_CHAR:
             if ((Flags & CF_FORCECHAR) || (Flags & CF_TEST)) {
                 AddCodeLine ("ldab $%02X,x", Offs);
+            } else if (Flags & CF_UNSIGNED) {
+                AddCodeLine ("ldab $%02X,x", Offs);
+                AddCodeLine ("clra");
             } else {
                 AddCodeLine ("clra");
                 AddCodeLine ("ldab $%02X,x ", Offs);
-                if ((Flags & CF_UNSIGNED) == 0) {
-                    unsigned L = GetLocalLabel();
-                    AddCodeLine ("bpl %s", LocalLabelName (L));
-                    AddCodeLine ("coma");
-                    g_defcodelabel (L);
-                }
+                unsigned L = GetLocalLabel();
+                AddCodeLine ("bpl %s", LocalLabelName (L));
+                AddCodeLine ("coma");
+                g_defcodelabel (L);
             }
             break;
 
@@ -1635,8 +1637,13 @@ void g_getind (unsigned Flags, unsigned Offs)
         case CF_CHAR:
             /* Character sized */
             DToX();		/* 6803 is uglier */
-            AddCodeLine ("clra");
-            AddCodeLine ("ldab $%02X,x", Offs);
+            if ((Flags & CF_UNSIGNED) && !(Flags & CF_TEST)) {
+                AddCodeLine ("ldab $%02X,x", Offs);
+                AddCodeLine ("clra");
+            } else {
+                AddCodeLine ("clra");
+                AddCodeLine ("ldab $%02X,x", Offs);
+            }
             if ((Flags & CF_UNSIGNED) == 0) {
                     unsigned L = GetLocalLabel();
                     AddCodeLine ("bpl %s", LocalLabelName (L));
