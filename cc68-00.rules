@@ -1996,15 +1996,6 @@ L%3
 	jsr storetospush
 
 #
-#	Another form that seems to show up
-#
-	jsr loadtos
-	pshb
-	psha
-=	
-	jsr pushtop
-
-#
 #	Minor optimisation for pushing and loading
 #
 	clrb
@@ -2352,33 +2343,11 @@ L%3
 	staa %2,x
 
 #
-#	Another form that seems to show up
-#
-	jsr loadtos
-	pshb
-	psha
-=	
-	jsr pushtop
-
-#
 #	Short form for pulxstb we can re-order
 #
 #	FIXME: earlier up match cases ending with a store on the dopulx then
 #	invalidating so that we can avoid going via X versu ext address
 #
-	ldab _%1+1
-	ldaa _%1
-	pshb
-	psha
-	tsx
-	ldab %2,x
-	jsr dopulxstb
-=
-	tsx
-	ldab %2-2,x
-	ldx _%1
-	stab ,x
-
 	ldab _%1+1
 	ldaa _%1
 	pshb
