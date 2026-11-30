@@ -241,12 +241,12 @@ static void AssignD(unsigned short value, int keepc)
        use it */
     if (!keepc) {
         if (value == 0) {
-            AddCodeLine("clra");
             AddCodeLine("clrb");
+            AddCodeLine("clra");
             return;
         } else if (CPU == CPU_6800 && !hi) {
-            AddCodeLine("clra");
             AddCodeLine("ldab #$%02X", lo);
+            AddCodeLine("clra");
             return;
         } else if (CPU == CPU_6800 && !lo) {
             /* Use CLR for the zero low byte. */
@@ -258,19 +258,14 @@ static void AssignD(unsigned short value, int keepc)
     if (CPU == CPU_6800) {
         /* For things like 0xFF this is a shade shorter */
         if (hi == lo) {
-            AddCodeLine("ldaa #$%02X", lo);
-            AddCodeLine("tab");
+            AddCodeLine("ldab #$%02X", lo);
+            AddCodeLine("tba");
             return;
         }
         /* No 16bit ops on a 6800 */
         /* Load the two bytes separately. */
-        if (hi == 0) {
-            AddCodeLine("ldaa #$%02X", hi);
-            AddCodeLine("ldab #$%02X", lo);
-        } else {
-            AddCodeLine("ldab #$%02X", lo);
-            AddCodeLine("ldaa #$%02X", hi);
-        }
+        AddCodeLine("ldab #$%02X", lo);
+        AddCodeLine("ldaa #$%02X", hi);
         return;
     }
     /* We have LDD */
@@ -289,8 +284,8 @@ static void AssignDZ(unsigned short value)
     unsigned char lo = value;
 
     if (value == 0) {
-        AddCodeLine("clra");
         AddCodeLine("clrb");
+        AddCodeLine("clra");
     } else if (CPU != CPU_6800) {
         if (value == 1)
             AddCodeLine("ldd @one");
@@ -4150,6 +4145,11 @@ static void generate_and16(unsigned short val)
     unsigned char hi = val >> 8;
     unsigned char lo = val;
 
+    if (val == 0) {
+        AssignD(0, 0);
+        return;
+    }
+
     switch(hi) {
         case 0:
             AddCodeLine("clra");
@@ -4411,8 +4411,8 @@ void g_asl (unsigned flags, unsigned long val)
                 }
                 if (val >= 16) {
                     StoreD("@sreg", 0);
-                    AddCodeLine ("clra");
                     AddCodeLine ("clrb");
+                    AddCodeLine ("clra");
                     val -= 16;
                 }
                 if (val >= 8) {

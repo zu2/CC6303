@@ -42,14 +42,26 @@
 =
 	;invalid XDP
 
+	ldab %1
+	clra
+	;invalid XDP
+=
+	;invalid XDP
+
 	clra
 	ldab %1
 	;invalid XDP
 =
 	;invalid XDP
 
-	clra
 	clrb
+	clra
+	;invalid XDP
+=
+	;invalid XDP
+
+	ldab %1
+	tba
 	;invalid XDP
 =
 	;invalid XDP
@@ -66,14 +78,26 @@
 =
 	;invalid DP
 
+	ldab %1
+	clra
+	;invalid DP
+=
+	;invalid DP
+
 	clra
 	ldab %1
 	;invalid DP
 =
 	;invalid DP
 
-	clra
 	clrb
+	clra
+	;invalid DP
+=
+	;invalid DP
+
+	ldab %1
+	tba
 	;invalid DP
 =
 	;invalid DP
@@ -83,6 +107,13 @@
 	;invalid DP
 =
 	;invalid DP
+
+	ldab %1
+	clra
+	jsr bnega
+=
+	ldab %1
+	jsr bnega
 
 # Shorten some other calls with helper variants
 # bnega only inspects b and changes a and b
@@ -125,34 +156,58 @@
 	ldab #1
 	jmp %1
 
+	ldab #$01
+	clra
+	stab %1
+	clrb
+	clra
+=
+	ldab #1
+	clra
+	stab %1
+	clrb
+
 # Some trivial optimizations for clra/clrb cases
 	clra
 	ldab #$01
 	stab %1
-	clra
 	clrb
+	clra
 =
 	clra
 	ldab #1
 	stab %1
 	clrb
 
-	clra
 	clrb
+	clra
 	stab %1
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %1
+
+	ldab #$01
+	clra
+	stab %1+1
+	staa %1
+	clrb
+	clra
+=
+	ldab #$01
+	clra
+	stab %1+1
+	staa %1
+	clrb
 
 	clra
 	ldab #$01
 	stab %1+1
 	staa %1
-	clra
 	clrb
+	clra
 =
 	clra
 	ldab #$01
@@ -160,38 +215,53 @@
 	staa %1
 	clrb
 
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 
 # And with D,P
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid DP
+
+	ldab #$01
+	clra
+	stab %2
+	staa %1
+	;invalid DP
+	clrb
+	clra
+=
+	ldab #$01
+	clra
+	stab %2
+	staa %1
+	;invalid DP
+	clrb
 
 	clra
 	ldab #$01
 	stab %2
 	staa %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
 	clra
 	ldab #$01
@@ -200,40 +270,55 @@
 	;invalid DP
 	clrb
 
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 	;invalid DP
 
 # And with X,D,P
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid XDP
+
+	ldab #$01
+	clra
+	stab %2
+	staa %1
+	;invalid XDP
+	clrb
+	clra
+=
+	ldab #$01
+	clra
+	stab %2
+	staa %1
+	;invalid XDP
+	clrb
 
 	clra
 	ldab #$01
 	stab %2
 	staa %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
 	clra
 	ldab #$01
@@ -242,16 +327,16 @@
 	;invalid XDP
 	clrb
 
-	clra
 	clrb
+	clra
 	staa %1
 	stab %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	sta %1
 	stb %1
 	;invalid XDP
@@ -281,30 +366,30 @@
 	pshb
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %2
 	staa %1
 	;invalid XDP
@@ -397,6 +482,16 @@
 	pulb
 	pshb
 	psha
+	ldab %1
+	clra
+=
+	ldab %1
+	clra
+
+	pula
+	pulb
+	pshb
+	psha
 	clra
 	ldab %1
 =
@@ -407,11 +502,11 @@
 	pulb
 	pshb
 	psha
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 
 # Silly reloads (safe as we don't load X)
 	stab %2
@@ -581,6 +676,13 @@ L%3
 	addb %4
 	adca %3
 
+	ldab %1
+	clra
+	clra
+=
+	ldab %1
+	clra
+
 # Repeat clears for 8bit work
 	clra
 	ldab %1
@@ -589,8 +691,8 @@ L%3
 	clra
 	ldab %1
 
-	clra
 	clrb
+	clra
 	stab %1
 	tsx
 	ldab %3
@@ -601,8 +703,8 @@ L%3
 	ldab %3
 	ldaa %2
 
-	clra
 	clrb
+	clra
 	stab %1
 	ldab %3
 	ldaa %2
@@ -611,8 +713,8 @@ L%3
 	ldab %3
 	ldaa %2
 
-	clra
 	clrb
+	clra
 	stab %1
 	ldab %3
 	ldaa %2
@@ -620,6 +722,15 @@ L%3
 	clr %1
 	ldab %3
 	ldaa %2
+
+	ldab #$01
+	clra
+	addb %1
+	stab %1
+=
+	inc %1
+	ldab %1
+	clra
 
 # Byte increments
 	clra
@@ -742,6 +853,12 @@ L%3
 	jsr dtoxstoretmp2b
 
 	jsr dtox
+	ldab $00,x
+	clra
+=
+	jsr dtoxldb
+
+	jsr dtox
 	clra
 	ldab $00,x
 =
@@ -787,8 +904,8 @@ L%3
 #
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	stab @tmp2+1
 	staa @tmp2
 	pula
@@ -803,8 +920,8 @@ L%3
 #
 	pshb
 	psha
+	clrb
 	clra
-	clrb 
 	stab @tmp2+1
 	staa @tmp2
 	pula
@@ -858,8 +975,8 @@ L%3
 	subb _%2
 	sbca _%1
 
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	tsx
 	stab @tmp+1
 	staa @tmp
@@ -898,8 +1015,8 @@ L%3
 #	Constant stores to static
 #	The rare case we can go via X usefully
 #
-	clra
 	clrb
+	clra
 	stab _%1+1
 	staa _%1
 	;invalid XDP
@@ -907,8 +1024,8 @@ L%3
 	clr _%1
 	clr _%1+1
 
-	clra
 	clrb
+	clra
 	stab _%1+1
 	staa _%1
 	;invalid DP
@@ -920,8 +1037,8 @@ L%3
 #	See if we can load via X. There are very few cases we can do this
 #	on the 6800 but they are worth looking for
 #
-	clra
 	ldab #$%1
+	clra
 	stab _%2+1
 	staa _%2
 	;invalid XDP
@@ -930,8 +1047,8 @@ L%3
 	stx _%2
 	;invalid XDP
 
-	clra
 	ldab #%1
+	clra
 	stab @%2+1
 	staa @%2
 	;invalid XDP
@@ -940,8 +1057,8 @@ L%3
 	stx @%2
 	;invalid XDP
 
-	ldaa #$%1
 	ldab #$%2
+	ldaa #$%1
 	stab _%3+1
 	staa _%3
 	;invalid XDP
@@ -950,8 +1067,8 @@ L%3
 	stx _%3
 	;invalid XDP
 
-	ldaa #$%1
 	ldab #$%2
+	ldaa #$%1
 	stab @%3+1
 	staa @%3
 	;invalid XDP
@@ -1104,6 +1221,15 @@ L%3
 =
 	;invalid DP
 
+	ldab %1
+	clra
+	jsr dopulxstb
+	;invalid DP
+=
+	ldab %1
+	jsr dopulxstb
+	;invalid DP
+
 #
 #	Stores 8 bit with no trailing use
 #
@@ -1119,8 +1245,8 @@ L%3
 #
 #	Push of 0 that is then replaced by other data
 #
-	clra
 	clrb
+	clra
 	pshb
 	psha
 	;invalid DP
@@ -1152,15 +1278,15 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	stab @%4+1
 	staa @%4
 	pula
 	pulb
 =
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	stab @%4+1
 	staa @%4
 	ldab %1+1,x	
@@ -1170,8 +1296,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	ldaa #%2
-	tab
+	ldab #%2
+	tba
 	stab @%3+1
 	staa @%3
 	pula
@@ -1190,8 +1316,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	stab @%2+1
 	staa @%2
 	pula
@@ -1206,8 +1332,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	ldab #%3
+	clra
 	stab @%2+1
 	staa @%2
 	pula
@@ -1245,15 +1371,15 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	jsr dopulx
 	stab %4+1,x
 	staa %4,x
 =
 	ldx %1,x
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	stab %4+1,x
 	staa %4,x
 
@@ -1279,15 +1405,15 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	ldaa #%2
-	tab
+	ldab #%2
+	tba
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	ldx %1,x
-	ldaa #%2
-	tab
+	ldab #%2
+	tba
 	stab %3+1,x
 	staa %3,x
 
@@ -1296,15 +1422,15 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	jsr dopulx
 	stab %4+1,x
 	staa %4,x
 =
 	ldx _%1
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	stab %4+1,x
 	staa %4,x
 
@@ -1330,15 +1456,15 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	ldaa #%2
-	tab
+	ldab #%2
+	tba
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	ldx _%1
-	ldaa #%2
-	tab
+	ldab #%2
+	tba
 	stab %3+1,x
 	staa %3,x
 
@@ -1347,8 +1473,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
@@ -1365,8 +1491,8 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
@@ -1419,8 +1545,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
@@ -1436,8 +1562,8 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
@@ -1456,8 +1582,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3,x
 	;invalid DP
@@ -1472,8 +1598,8 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3,x
 	;invalid DP
@@ -1488,8 +1614,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2,x
 	;invalid DP
@@ -1503,8 +1629,8 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2,x
 	;invalid DP
@@ -1575,8 +1701,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
@@ -1591,8 +1717,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3,x
 =
@@ -1623,15 +1749,15 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	ldx _%1
-	clra
 	ldab #%2
+	clra
 	stab %3+1,x
 	staa %3,x
 
@@ -1639,14 +1765,14 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	ldab #%2
+	clra
 	jsr dopulx
 	stab %3,x
 =
 	ldx _%1
-	clra
 	ldab #%2
+	clra
 	stab %3+1,x
 	staa %3,x
 
@@ -1670,15 +1796,15 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
 =
 	ldx _%1
-	clra
 	clrb
+	clra
 	stab %2+1,x
 	staa %2,x
 
@@ -1686,14 +1812,14 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2,x
 =
 	ldx _%1
-	clra
 	clrb
+	clra
 	stab %2,x
 
 # Seems to be failing FIXME
@@ -1701,15 +1827,15 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
 =
 	ldx %1,x
-	clra
 	clrb
+	clra
 	stab %2+1,x
 	staa %2,x
 
@@ -1717,14 +1843,14 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2,x
 =
 	ldx %1,x
-	clra
 	clrb
+	clra
 	stab %2,x
 
 # The very common 'push top of stack' forms (being careful that X may not be
@@ -1743,8 +1869,8 @@ L%3
 #
 	jsr pshtop
 	tsx
-	clra
 	clrb
+	clra
 	stab @tmp2+1
 	staa @tmp2
 	pula
@@ -1855,6 +1981,14 @@ L%3
 	ldab %2
 	ldaa %1
 
+	ldab %1
+	clra
+=
+%once
+	;invalid DP
+	ldab %1
+	clra
+
 	clra
 	ldab %1
 =
@@ -1871,13 +2005,21 @@ L%3
 	ldaa %1
 	clrb
 
-	clra
 	clrb
+	clra
 =
 %once
 	;invalid DP
-	clra
 	clrb
+	clra
+
+	ldab %1
+	tba
+=
+%once
+	;invalid DP
+	ldab %1
+	tba
 
 	ldaa %1
 	tab
@@ -1891,8 +2033,8 @@ L%3
 #
 #	Shrink some load forms
 #
-	clra
 	clrb
+	clra
 	tsx
 	stab %1,x
 	staa %2,x
@@ -1903,8 +2045,8 @@ L%3
 	clr %2,x
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	stab %1,x
 	staa %2,x
 	;invalid DP
@@ -1916,8 +2058,8 @@ L%3
 #
 #	Store optimisations
 #
-	clra
 	clrb
+	clra
 	stab _%1+1
 	staa _%1
 	;invalid DP
@@ -1926,8 +2068,8 @@ L%3
 	clr _%1+1
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	stab %1+1,x
 	staa %1,x
 	;invalid DP
@@ -2001,8 +2143,8 @@ L%3
 #
 #	Clearing a working temporary then popping
 #
-	clra
 	clrb
+	clra
 	stab @%1+1
 	staa @%1
 	pula
@@ -2073,8 +2215,8 @@ L%3
 #
 #	Minor optimisation for pushing and loading
 #
-	clra
 	clrb
+	clra
 	pshb
 	psha
 	tsx
@@ -2086,8 +2228,8 @@ L%3
 	tsx
 	ldab %1
 
-	clra
 	clrb
+	clra
 	pshb
 	psha
 	ldaa %1
@@ -2102,8 +2244,8 @@ L%3
 #
 	clr %1
 	clr %2
-	clra
 	clrb
+	clra
 	stab %3
 	staa %4
 	ldab %6
@@ -2118,8 +2260,8 @@ L%3
 
 	clr %1
 	clr %2
-	clra
 	clrb
+	clra
 	stab %3
 	staa %4
 	clra
@@ -2162,8 +2304,8 @@ L%3
 #
 #	Setting a static
 #
-	clra
 	ldab #%1
+	clra
 	stab _%2+1
 	staa _%2
 	ldaa %3
@@ -2213,12 +2355,12 @@ L%3
 #
 	des
 	des
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	jsr storetos
 =
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	pshb
 	psha
 	tsx
@@ -2237,15 +2379,15 @@ L%3
 	ldaa %2+1,x
 
 	jsr pshindxv%1
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	ldx %1,x
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	stab %3+1,x
 	staa %3,x
 
@@ -2253,14 +2395,23 @@ L%3
 #	8bit initialize of a local into space just created
 #
 	des
-	clra
 	ldab #%1
+	clra
 	tsx
 	stab $00,x
 =
 	ldab #%1
 	pshb
 	tsx
+
+	ldab %1
+	clra
+	cmpb %2
+	jsr bool%3
+=
+	ldab %1
+	cmpb %2
+	jsr bool%3
 
 #
 #	Some simple 8bit bool opts - bool* will set up A and B
@@ -2364,80 +2515,80 @@ L%3
 	jsr loadtos
 	pshb
 	psha
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	tsx
 	ldx ,x
-	ldaa #%1
 	ldab #%2
+	ldaa #%1
 	stab %3+1,x
 	staa %3,x
 
 	jsr loadtos
 	pshb
 	psha
-	ldaa #%1
-	tab
+	ldab #%1
+	tba
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
 =
 	tsx
 	ldx ,x
-	ldaa #%1
-	tab
+	ldab #%1
+	tba
 	stab %2+1,x
 	staa %2,x
 
 	jsr loadtos
 	pshb
 	psha
-	clra
 	ldab #%1
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
 =
 	tsx
 	ldx ,x
-	clra
 	ldab #%1
+	clra
 	stab %2+1,x
 	staa %2,x
 
 	jsr loadtos
 	pshb
 	psha
-	clra
 	ldab #%1
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
 =
 	tsx
 	ldx ,x
-	clra
 	ldab #%1
+	clra
 	stab %2+1,x
 	staa %2,x
 
 	jsr loadtos
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	jsr dopulx
 	stab %2+1,x
 	staa %2,x
 =
 	tsx
 	ldx ,x
-	clra
 	clrb
+	clra
 	stab %2+1,x
 	staa %2,x
 
@@ -2498,12 +2649,12 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	jsr dopulx
 =
-	ldaa #%2
 	ldab #%3
+	ldaa #%2
 	ldx _%1
 
 #
@@ -2516,6 +2667,15 @@ L%3
 	tst %1
 	jsr bool%2
 
+	ldab %1
+	clra
+	andb %2
+	staa @tmp1
+	orab @tmp1
+=
+	ldab %1
+	andb %2
+
 #
 #	Flag tests
 #
@@ -2527,6 +2687,15 @@ L%3
 =
 	ldab %1
 	andb %2
+
+	ldab %1
+	clra
+	andb %2
+	jsr bnegax
+=
+	ldab %1
+	andb %2
+	jsr bnega
 
 	clra
 	ldab %1

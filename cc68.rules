@@ -70,111 +70,111 @@
 # Some trivial optimizations for clra/clrb cases
 	ldd @one
 	stab %1
-	clra
 	clrb
+	clra
 =
 	ldd @one
 	stab %1
 	decb
 
-	clra
 	clrb
+	clra
 	stab %1
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %1
 
 	ldd @one
 	std %1
-	clra
 	clrb
+	clra
 =
 	ldd @one
 	std %1
 	decb
 
-	clra
 	clrb
+	clra
 	std %1
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	std %1
 
 # And with D,P
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid DP
 
 	ldd @one
 	std %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
 	ldd @one
 	std %1
 	decb
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	std %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	std %1
 	;invalid DP
 
 # And with X,D,P
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	stab %1
 	;invalid XDP
 
 	ldd @one
 	std %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
 	ldd @one
 	std %1
 	decb
 	;invalid XDP
 
-	clra
 	clrb
+	clra
 	std %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	std %1
 	;invalid XDP
 
@@ -203,27 +203,27 @@
 	pshb
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	std %1
 	;invalid DP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	std %1
 	;invalid DP
 
-	clra
 	clrb
+	clra
 	std %1
 	;invalid XDP
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 	std %1
 	;invalid XDP
 
@@ -378,11 +378,11 @@
 	pulb
 	pshb
 	psha
-	clra
 	clrb
+	clra
 =
-	clra
 	clrb
+	clra
 
 #	Turn pula/pulb/xgdx into pulx. This should be safe without a check
 #	we then load D but might need a hint adding
@@ -946,8 +946,8 @@ L%1:
 	clra
 	ldab %1
 
-	clra
 	clrb
+	clra
 	stab %1
 	tsx
 	ldd %2
@@ -957,8 +957,8 @@ L%1:
 	tsx
 	ldd %2
 
-	clra
 	clrb
+	clra
 	stab %1
 	ldd %2
 =
@@ -966,8 +966,8 @@ L%1:
 	stab %1
 	ldd %2
 
-	clra
 	clrb
+	clra
 	stab %1
 	ldd %2
 =
@@ -1042,13 +1042,13 @@ L%1:
 	ldd %1
 	pshb
 	psha
-	clra
 	clrb
+	clra
 	pulx
 =
 	ldx %1
-	clra
 	clrb
+	clra
 
 # Byte increments
 	ldd @one
@@ -1093,8 +1093,8 @@ L%1:
 	;dropped postinc
 
 # Clean up  foo = 0 intialization statements for stack variables
-	clra
 	clrb
+	clra
 	tsx
 	stab %1,x
 	;invalid DP
@@ -1102,8 +1102,8 @@ L%1:
 	tsx
 	clr %1,x
 
-	clra
 	clrb
+	clra
 	tsx
 	std %1,x
 	;invalid DP
