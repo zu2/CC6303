@@ -2239,27 +2239,6 @@ L%3
 	ldaa %4
 
 #
-#	Tidy up clears into structs
-#
-	clr @tmp2
-	clr @tmp2+1
-	addb #%1
-	adca #%2
-	jsr dtoxstoretmp2b
-=
-	addb #%1
-	adca #%2
-	jsr dtoxstorew0
-
-	clr @tmp2
-	clr @tmp2+1
-	adda #%1
-	jsr dtoxstoretmp2b
-=
-	adda #%1
-	jsr dtoxstorew0
-
-#
 #	More X optimisations
 #
 	jsr loadtos
