@@ -1726,22 +1726,6 @@ L%3
 	tsx
 
 #
-#	We often push top, clear tmp2 and pop it. We can do better
-#
-	jsr pshtop
-	tsx
-	clrb
-	clra
-	stab @tmp2+1
-	staa @tmp2
-	pula
-	pulb
-=
-	clr @tmp2
-	clr @tmp2+1
-	tsx
-
-#
 #	The next batch need expanding to cover cases where they are followed
 #	by ld/clr a/b pairs.
 #
