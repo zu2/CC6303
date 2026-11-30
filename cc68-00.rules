@@ -742,59 +742,6 @@ L%3
 	ldab %1
 	clra
 
-# Subtract clean up
-	ldab %2
-	ldaa %1
-	pshb
-	psha
-	ldab %4
-	ldaa %3
-	tsx
-	subb $01,x
-	sbca $00,x
-	ins
-	ins
-=
-	ldab %4
-	ldaa %3
-	suba %2
-	sbca %1
-
-	clra
-	ldab %2
-	pshb
-	psha
-	ldab %4
-	ldaa %3
-	tsx
-	subb $01,x
-	sbca $00,x
-	ins
-	ins
-=
-	ldab %4
-	ldaa %3
-	suba %2
-	sbca #0
-
-	ldab %2
-	ldaa %1
-	pshb
-	psha
-	clra
-	ldab %4
-	tsx
-	subb $01,x
-	sbca $00,x
-	ins
-	ins
-=
-	clra
-	ldab %4
-	suba %2
-	sbca %1
-
-
 # Optimize common dtox patterns
 	ldab %1+1,x
 	ldaa %1,x
