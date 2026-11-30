@@ -878,7 +878,7 @@ L%3
 	stab %1,x
 	ldab @tmp1
 =
-	ldab %1
+	ldab %1,x
 	inc %1,x
 
 	ldab _%1
