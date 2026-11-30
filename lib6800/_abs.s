@@ -4,12 +4,15 @@
 
 _abs:
 	tsx
-	ldaa	2,x
-	ldab	3,x
+	ldx	,x		; keep the return address in X
+	ins
+	ins
+	pula			; consume the argument, high byte first
+	pulb
 	tsta
 	bpl	done
 	nega
 	negb
 	sbca	#0
 done:
-	jmp	ret2
+	jmp	,x

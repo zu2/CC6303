@@ -7,10 +7,9 @@
 _abs:
 		tsx
 		ldd 2,x
-		bita #$80
-		beq absdone
-		coma
-		comb
-		addd @one
+		bpl absdone
+		nega
+		negb
+		sbca #0
 absdone:
 		rts

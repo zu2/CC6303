@@ -8,8 +8,7 @@ _labs:
 		tsx
 		ldd 2,x
 		std @sreg
-		bita #$80
-		beq labsdone
+		bpl labsdone
 		ldd 4,x
 		jmp negeax
 labsdone:

@@ -6,8 +6,8 @@ _labs:
 	ldx 2,x
 	stx @sreg
 	tsx
-	ldaa 4,x
 	ldab 5,x
+	ldaa 4,x
 	tst 2,x
 	bpl labsdone
 	jsr negeax
