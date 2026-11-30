@@ -325,11 +325,11 @@ static void LoadD(const char *from, int offset)
 {
     if (CPU == CPU_6800) {
         if (offset) {
-            AddCodeLine("ldaa %s+$%02X", from, offset);
             AddCodeLine("ldab %s+$%02X", from, offset + 1);
+            AddCodeLine("ldaa %s+$%02X", from, offset);
         } else {
-            AddCodeLine("ldaa %s", from);
             AddCodeLine("ldab %s+1", from);
+            AddCodeLine("ldaa %s", from);
         }
     } else {
         if (offset)
@@ -344,8 +344,8 @@ static void LoadDViaX(unsigned short offset)
     if (CPU == CPU_6800) {
         if (offset > 254)
             Internal("Bad offset $%02X in LoadDViaX.\n", offset);
-        AddCodeLine("ldaa $%02X,x", offset);
         AddCodeLine("ldab $%02X+1,x", offset);
+        AddCodeLine("ldaa $%02X,x", offset);
     } else {
         if (offset > 255)
             Internal("Bad offset $%02X in LoadDViaX.\n", offset);
@@ -358,11 +358,11 @@ static void StoreD(const char *where, int offset)
 {
     if (CPU == CPU_6800) {
         if (offset) {
-            AddCodeLine("staa %s+$%04X", where, offset);
             AddCodeLine("stab %s+$%04X", where, offset + 1);
+            AddCodeLine("staa %s+$%04X", where, offset);
         } else {
-            AddCodeLine("staa %s", where);
             AddCodeLine("stab %s+1", where);
+            AddCodeLine("staa %s", where);
         }
     } else {
         if (offset)
@@ -377,8 +377,8 @@ static void StoreDViaX(int offset)
     if (CPU == CPU_6800) {
         if (offset > 254)
             Internal("Bad offset $%02X in StoreDViaX.\n", offset);
-        AddCodeLine("staa $%02X,x", offset);
         AddCodeLine("stab $%02X+1,x", offset);
+        AddCodeLine("staa $%02X,x", offset);
     } else {
         if (offset > 255)
             Internal("Bad offset $%02X in StoreDViaX.\n", offset);
@@ -1442,8 +1442,8 @@ void g_getimmed (unsigned Flags, unsigned long Val, long Offs)
             InvalidateX();
         } else {
             if (CPU == CPU_6800) {
-                AddCodeLine("ldaa #>%s", Label);
                 AddCodeLine("ldab #<%s", Label);
+                AddCodeLine("ldaa #>%s", Label);
             } else
                 AddCodeLine ("ldd #%s", Label);
         }
@@ -4327,12 +4327,8 @@ void g_asr (unsigned flags, unsigned long val)
                 }
                 if (val >= 16) {
                     AssignX(0);
-                    if (CPU == CPU_6800 && (flags & CF_UNSIGNED) == 0) {
-                        AddCodeLine ("ldab @sreg+1");
-                        AddCodeLine ("ldaa @sreg");
-                    } else {
-                        LoadD("@sreg", 0);
-                    }
+                    /* LoadD leaves N set from the high byte. */
+                    LoadD("@sreg", 0);
                     if ((flags & CF_UNSIGNED) == 0) {
                         unsigned L = GetLocalLabel();
                         AddCodeLine ("bpl %s", LocalLabelName (L));
@@ -5701,8 +5697,8 @@ void g_initstatic (unsigned InitLabel, unsigned VarLabel, unsigned Size)
 void g_save_regvar(int Offset, int Reg, unsigned Size)
 {
     if (CPU == CPU_6800) {
-        AddCodeLine("ldaa @reg+%u", Reg);
         AddCodeLine("ldab @reg+%u", Reg + 1);
+        AddCodeLine("ldaa @reg+%u", Reg);
         AddCodeLine("pshb");
         AddCodeLine("psha");
     } else {
