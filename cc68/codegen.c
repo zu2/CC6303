@@ -3121,40 +3121,6 @@ void g_restore (unsigned flags)
 
 
 
-void g_cmp (unsigned flags, unsigned long val)
-/* Immidiate compare. The primary register will not be changed, Z flag
-** will be set.
-*/
-{
-    NotViaX();
-
-    /* Check the size and determine operation */
-    switch (flags & CF_TYPEMASK) {
-
-        case CF_CHAR:
-            if (flags & CF_FORCECHAR) {
-                AddCodeLine ("cmpb #$%02X", (unsigned char)val);
-                break;
-            }
-            /* FALLTHROUGH */
-
-        case CF_INT:
-            /* No cmpd */
-            AddCodeLine ("subb #$%02X", (unsigned char)val);
-            AddCodeLine ("sbca #$%02X", (unsigned char)(val >> 8));
-            break;
-
-        case CF_LONG:
-            Internal ("g_cmp: Long compares not implemented");
-            break;
-
-        default:
-            typeerror (flags);
-    }
-}
-
-
-
 static void oper (unsigned Flags, unsigned long Val, const char* const* Subs)
 /* Encode a binary operation. subs is a pointer to four strings:
 **      0       --> Operate on ints
@@ -3752,68 +3718,6 @@ void g_sub (unsigned flags, unsigned long val)
             /* Else fall through into helper */
     }
     oper (flags, val, ops);
-}
-
-
-
-void g_rsub (unsigned flags, unsigned long val)
-/* Primary = Primary - TOS */
-{
-    static const char* const ops[4] = {
-        "tosrsubax", "tosrsubax", "tosrsubeax", "tosrsubeax"
-    };
-    if (flags & CF_CONST) {
-        switch (flags & CF_TYPEMASK) {
-            case CF_CHAR:
-                NotViaX();
-                if (flags & CF_FORCECHAR) {
-                    if (val == 1)
-                        AddCodeLine("decb");
-                    else
-                        AddCodeLine("subb #$%02X", (unsigned char) val);
-                    break;
-                }
-                /* Fall through */
-            case CF_INT:
-                if (flags & CF_USINGX) {
-                    if (val == 1) {
-                        AddCodeLine("dex");
-                        break;
-                    }
-                    if (val == 2) {
-                        AddCodeLine("dex");
-                        AddCodeLine("dex");
-                        break;
-                    }
-                    if (val == 3) {
-                        AddCodeLine("dex");
-                        AddCodeLine("dex");
-                        AddCodeLine("dex");
-                        break;
-                    }
-                    if (val == 4) {
-                        AddCodeLine("dex");
-                        AddCodeLine("dex");
-                        AddCodeLine("dex");
-                        AddCodeLine("dex");
-                        break;
-                    }
-                    NotViaX();
-                }
-                SubDConst(val);
-                break;
-            case CF_LONG:
-                NotViaX();
-                flags &= CF_CONST;
-                g_push(flags & ~CF_CONST, 0);
-                InvalidateX();
-                oper(flags, val, ops);
-        }
-    } else {
-        NotViaX();
-        InvalidateX();
-        oper (flags, val, ops);
-    }
 }
 
 
