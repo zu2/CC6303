@@ -1583,22 +1583,6 @@ L%3
 	ldab #%2
 	clra
 	jsr dopulx
-	stab %3+1,x
-	staa %3,x
-=
-	ldx %1,x
-	ldab #%2
-	clr %2,x
-	clra
-	stab %3+1,x
-
-	ldab %1+1,x
-	ldaa %1,x
-	pshb
-	psha
-	ldab #%2
-	clra
-	jsr dopulx
 	stab %3,x
 =
 	ldx %1,x
