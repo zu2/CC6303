@@ -2130,6 +2130,7 @@ L%3
 	stab $00,x
 =
 	ldab #%1
+	clra
 	pshb
 	tsx
 
