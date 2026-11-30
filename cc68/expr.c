@@ -2633,8 +2633,12 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
         /* Result type is always int */
         Expr->Type = type_int;
 
-Done:   /* Condition codes are set */
-        ED_TestDone (Expr);
+Done:   /* Constants have not been loaded and tested yet. */
+        if (ED_IsConstAbs (Expr)) {
+            ED_MarkAsUntested (Expr);
+        } else {
+            ED_TestDone (Expr);
+        }
     }
 }
 
@@ -3375,11 +3379,12 @@ static void hieOr (ExprDesc *Expr)
     /* If we really had boolean ops, generate the end sequence */
     if (BoolOp) {
         DoneLab = GetLocalLabel ();
-        g_getimmed (CF_INT | CF_CONST, 0, 0);   /* Load FALSE */
-        g_falsejump (CF_NONE, DoneLab);
+        g_getimmed (CF_INT | CF_CONST | CF_TEST, 0, 0);
+        g_jump (DoneLab);
         g_defcodelabel (TrueLab);
-        g_getimmed (CF_INT | CF_CONST, 1, 0);   /* Load TRUE */
+        g_getimmed (CF_INT | CF_CONST | CF_TEST, 1, 0);
         g_defcodelabel (DoneLab);
+        ED_TestDone (Expr);
         Expr->Type = type_int;
     }
 }

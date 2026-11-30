@@ -232,8 +232,7 @@ static void InvalidateX(void)
     XState = 0;
 }
 
-/* Assign a value to D in the most efficient way possible. It also
-   needs to ensure EQ/NE is set correctly */
+/* Assign a value to D. Preserve carry when requested; Z is not guaranteed. */
 static void AssignD(unsigned short value, int keepc)
 {
     uint8_t hi = value >> 8;
@@ -250,7 +249,7 @@ static void AssignD(unsigned short value, int keepc)
             AddCodeLine("ldab #$%02X", lo);
             return;
         } else if (CPU == CPU_6800 && !lo) {
-            /* Load the possible non zero byte last to force EQ/NE */
+            /* Use CLR for the zero low byte. */
             AddCodeLine("clrb");
             AddCodeLine("ldaa #$%02X", value >> 8);
             return;
@@ -264,8 +263,7 @@ static void AssignD(unsigned short value, int keepc)
             return;
         }
         /* No 16bit ops on a 6800 */
-        /* Ensure EQ/NE are set correctly by loading any non zero byte
-           last */
+        /* Load the two bytes separately. */
         if (hi == 0) {
             AddCodeLine("ldaa #$%02X", hi);
             AddCodeLine("ldab #$%02X", lo);
@@ -282,6 +280,35 @@ static void AssignD(unsigned short value, int keepc)
         AddCodeLine("ldd @one");
     else
         AddCodeLine("ldd #$%04X", value);
+}
+
+/* Assign a word and set Z for the whole value. Carry need not be preserved. */
+static void AssignDZ(unsigned short value)
+{
+    unsigned char hi = value >> 8;
+    unsigned char lo = value;
+
+    if (value == 0) {
+        AddCodeLine("clra");
+        AddCodeLine("clrb");
+    } else if (CPU != CPU_6800) {
+        if (value == 1)
+            AddCodeLine("ldd @one");
+        else
+            AddCodeLine("ldd #$%04X", value);
+    } else if (hi == 0) {
+        AddCodeLine("clra");
+        AddCodeLine("ldab #$%02X", lo);
+    } else if (hi == lo) {
+        AddCodeLine("ldaa #$%02X", hi);
+        AddCodeLine("tab");
+    } else {
+        if (lo == 0)
+            AddCodeLine("clrb");
+        else
+            AddCodeLine("ldab #$%02X", lo);
+        AddCodeLine("ldaa #$%02X", hi);
+    }
 }
 
 static void AssignX(unsigned short value)
@@ -1367,8 +1394,11 @@ void g_getimmed (unsigned Flags, unsigned long Val, long Offs)
                 if (Flags & CF_USINGX) {
                     AssignX(Val);
                     InvalidateX();
-                } else
+                } else if (Flags & CF_TEST) {
+                    AssignDZ(Val);
+                } else {
                     AssignD(Val, 0);
+                }
                 break;
 
             case CF_LONG:
@@ -4881,7 +4911,7 @@ void g_lt (unsigned flags, unsigned long val)
             /* Give a warning in some special cases */
             if (val == 0) {
                 Warning ("Condition is never true");
-                AssignD(0, 0);
+                AssignDZ(0);
                 return;
             }
 
@@ -5047,7 +5077,7 @@ void g_le (unsigned flags, unsigned long val)
                         } else {
                             /* Always true */
                             Warning ("Condition is always true");
-                            AssignD(1, 0);
+                            AssignDZ(1);
                         }
                     } else {
                         /* Signed compare */
@@ -5059,7 +5089,7 @@ void g_le (unsigned flags, unsigned long val)
                         } else {
                             /* Always true */
                             Warning ("Condition is always true");
-                            AssignD(1, 0);
+                            AssignDZ(1);
                         }
                     }
                     return;
@@ -5077,7 +5107,7 @@ void g_le (unsigned flags, unsigned long val)
                     } else {
                         /* Always true */
                         Warning ("Condition is always true");
-                        AssignD(1, 0);
+                        AssignDZ(1);
                     }
                 } else {
                     /* Signed compare */
@@ -5086,7 +5116,7 @@ void g_le (unsigned flags, unsigned long val)
                     } else {
                         /* Always true */
                         Warning ("Condition is always true");
-                        AssignD(1, 0);
+                        AssignDZ(1);
                     }
                 }
                 return;
@@ -5102,7 +5132,7 @@ void g_le (unsigned flags, unsigned long val)
                     } else {
                         /* Always true */
                         Warning ("Condition is always true");
-                        AssignD(1, 0);
+                        AssignDZ(1);
                     }
                 } else {
                     /* Signed compare */
@@ -5111,7 +5141,7 @@ void g_le (unsigned flags, unsigned long val)
                     } else {
                         /* Always true */
                         Warning ("Condition is always true");
-                        AssignD(1, 0);
+                        AssignDZ(1);
                     }
                 }
                 return;
@@ -5191,7 +5221,7 @@ void g_gt (unsigned flags, unsigned long val)
                         } else {
                             /* Never true */
                             Warning ("Condition is never true");
-                            AssignD(0, 0);
+                            AssignDZ(0);
                         }
                     } else {
                         if ((long) val < 0x7F) {
@@ -5202,7 +5232,7 @@ void g_gt (unsigned flags, unsigned long val)
                         } else {
                             /* Never true */
                             Warning ("Condition is never true");
-                            AssignD(0, 0);
+                            AssignDZ(0);
                         }
                     }
                     return;
@@ -5226,7 +5256,7 @@ void g_gt (unsigned flags, unsigned long val)
                     } else {
                         /* Never true */
                         Warning ("Condition is never true");
-                        AssignD(0, 0);
+                        AssignDZ(0);
                     }
                 } else {
                     /* Signed compare */
@@ -5235,7 +5265,7 @@ void g_gt (unsigned flags, unsigned long val)
                     } else {
                         /* Never true */
                         Warning ("Condition is never true");
-                        AssignD(0, 0);
+                        AssignDZ(0);
                     }
                 }
                 return;
@@ -5257,7 +5287,7 @@ void g_gt (unsigned flags, unsigned long val)
                     } else {
                         /* Never true */
                         Warning ("Condition is never true");
-                        AssignD(0, 0);
+                        AssignDZ(0);
                     }
                 } else {
                     /* Signed compare */
@@ -5266,7 +5296,7 @@ void g_gt (unsigned flags, unsigned long val)
                     } else {
                         /* Never true */
                         Warning ("Condition is never true");
-                        AssignD(0, 0);
+                        AssignDZ(0);
                     }
                 }
                 return;
@@ -5333,7 +5363,7 @@ void g_ge (unsigned flags, unsigned long val)
             /* Give a warning in some special cases */
             if (val == 0) {
                 Warning ("Condition is always true");
-                AssignD(1, 0);
+                AssignDZ(1);
                 return;
             }
 
