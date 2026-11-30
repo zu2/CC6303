@@ -635,16 +635,6 @@ L%3
 	ldab %3
 	ldaa %2
 
-	clrb
-	clra
-	stab %1
-	ldab %3
-	ldaa %2
-=
-	clr %1
-	ldab %3
-	ldaa %2
-
 	ldab #$01
 	clra
 	addb %1
@@ -787,18 +777,6 @@ L%3
 #
 #	Clean up store via tmp2 when we have smaller values
 #
-	pshb
-	psha
-	clrb
-	clra
-	stab @tmp2+1
-	staa @tmp2
-	pula
-	pulb
-=
-	clr @tmp2
-	clr @tmp2+1
-
 	pshb
 	psha
 	clra
@@ -2187,22 +2165,6 @@ L%3
 	ldx ,x
 	ldab #%1
 	tba
-	stab %2+1,x
-	staa %2,x
-
-	jsr loadtos
-	pshb
-	psha
-	ldab #%1
-	clra
-	jsr dopulx
-	stab %2+1,x
-	staa %2,x
-=
-	tsx
-	ldx ,x
-	ldab #%1
-	clra
 	stab %2+1,x
 	staa %2,x
 
