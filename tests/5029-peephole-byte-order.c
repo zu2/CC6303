@@ -8,7 +8,7 @@ static unsigned int load_reversed(void)
             "jsr dtox\n"
             "ldaa $01,x\n"
             "ldab $00,x", bytes, bytes);
-    return __AX__;
+    return __AB__;
 }
 
 static unsigned int store_reversed(void)
@@ -47,7 +47,7 @@ static unsigned int store_and_push(void)
             "ins\n"
             "ins\n"
             "ins");
-    return __AX__;
+    return __AB__;
 }
 
 static unsigned int push_offset7_reversed(void)
@@ -62,7 +62,7 @@ static unsigned int push_offset7_reversed(void)
             "ldab $01,x\n"
             "ins\n"
             "ins", bytes);
-    return __AX__;
+    return __AB__;
 }
 
 int main(void)

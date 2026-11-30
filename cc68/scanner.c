@@ -98,9 +98,9 @@ static const struct Keyword {
 
     /* FIXME: remove a lot of the 6502isms here */
     { "_Pragma",        TOK_PRAGMA,     TT_C89 | TT_C99 | TT_CC68  },   /* !! */
-    { "__AX__",         TOK_AX,         TT_C89 | TT_C99 | TT_CC68  },
-    { "__A__",          TOK_A,          TT_C89 | TT_C99 | TT_CC68  },
-    { "__EAX__",        TOK_EAX,        TT_C89 | TT_C99 | TT_CC68  },
+    { "__AB__",         TOK_AB,         TT_C89 | TT_C99 | TT_CC68  },
+    { "__B__",          TOK_B,          TT_C89 | TT_C99 | TT_CC68  },
+    { "__EAB__",        TOK_EAB,        TT_C89 | TT_C99 | TT_CC68  },
     { "__X__",          TOK_X,          TT_C89 | TT_C99 | TT_CC68  },
     { "__Y__",          TOK_Y,          TT_C89 | TT_C99 | TT_CC68  },
     { "__asm__",        TOK_ASM,        TT_C89 | TT_C99 | TT_CC68  },

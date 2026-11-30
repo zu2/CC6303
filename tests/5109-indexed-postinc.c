@@ -9,7 +9,7 @@ static unsigned int increment(void)
             "incb\n"
             "stab $03,x\n"
             "ldab @tmp1", bytes);
-    return __AX__;
+    return __AB__;
 }
 
 int main(void)

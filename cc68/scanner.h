@@ -185,11 +185,11 @@ typedef enum token_t {
     TOK_ATTRIBUTE,
     TOK_FAR,
     TOK_NEAR,
-    TOK_A,
+    TOK_B,
     TOK_X,
     TOK_Y,
-    TOK_AX,
-    TOK_EAX,
+    TOK_AB,
+    TOK_EAB,
 
     TOK_PRAGMA
 } token_t;

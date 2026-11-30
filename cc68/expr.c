@@ -844,21 +844,21 @@ static void Primary (ExprDesc* E)
             E->Type  = type_void;
             break;
 
-        case TOK_A:
+        case TOK_B:
             /* Register pseudo variable */
             E->Type  = type_uchar;
             E->Flags = E_LOC_PRIMARY | E_RTYPE_LVAL;
             NextToken ();
             break;
 
-        case TOK_AX:
+        case TOK_AB:
             /* Register pseudo variable */
             E->Type  = type_uint;
             E->Flags = E_LOC_PRIMARY | E_RTYPE_LVAL;
             NextToken ();
             break;
 
-        case TOK_EAX:
+        case TOK_EAB:
             /* Register pseudo variable */
             E->Type  = type_ulong;
             E->Flags = E_LOC_PRIMARY | E_RTYPE_LVAL;
