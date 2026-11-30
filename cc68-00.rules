@@ -1556,7 +1556,7 @@ L%3
 	jsr dopulx
 	stab %3,x
 =
-	ldx %1,x
+	ldx _%1
 	ldab #%2
 	stab %3,x
 
