@@ -10,8 +10,8 @@
 __cpu_to_le16:
 __le16_to_cpu:
 	tsx
-	ldaa 3,x
 	ldab 2,x
+	ldaa 3,x
 	rts
 
 __cpu_to_be16:

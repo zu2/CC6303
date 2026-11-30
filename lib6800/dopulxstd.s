@@ -14,6 +14,6 @@ dopulxstd:
 	ins
 	ins
 	ins
-	staa ,x
 	stab 1,x
+	staa ,x
 	jmp jmptmp

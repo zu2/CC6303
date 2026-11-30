@@ -23,10 +23,10 @@ dtoxstorew0:
 	clr @tmp2
 dtoxstoretmp2:
 	bsr dtox
-	ldaa @tmp2
 	ldab @tmp2+1
-	staa ,x
+	ldaa @tmp2
 	stab 1,x
+	staa ,x
 	rts
 
 dtoxstoretmp2b:

@@ -11,11 +11,11 @@
 	.code
 
 swap32pop4:
-	staa @sreg
 	stab @sreg+1
+	staa @sreg
 tpop4:
-	ldaa @tmp
 	ldab @tmp+1
+	ldaa @tmp
 pop4:
 	tsx		; Fake the missing pulx
 	ldx ,x

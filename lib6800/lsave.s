@@ -8,22 +8,22 @@
 	.code
 
 saveeax:
-	staa @regsave
 	stab @regsave+1
-	ldaa @sreg
+	staa @regsave
 	ldab @sreg+1
-	staa @regsaveh
+	ldaa @sreg
 	stab @regsaveh+1
-	ldaa @regsave
+	staa @regsaveh
 	ldab @regsave+1
+	ldaa @regsave
 	rts
 resteax:
-	ldaa @regsaveh
 	ldab @regsaveh+1
-	staa @sreg
+	ldaa @regsaveh
 	stab @sreg+1
-	ldaa @regsave
+	staa @sreg
 	ldab @regsave+1
+	ldaa @regsave
 	rts
 
 	.zp

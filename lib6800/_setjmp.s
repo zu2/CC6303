@@ -3,28 +3,28 @@
 
 __setjmp:
 	tsx
-	ldaa	,x
 	ldab	1,x
+	ldaa	,x
 	ldx	2,x
 	sts	,x
-	staa	2,x
 	stab	3,x
-	ldaa	@fp
+	staa	2,x
 	ldab	@fp+1
-	staa	4,x
+	ldaa	@fp
 	stab	5,x
-	ldaa	@reg
+	staa	4,x
 	ldab	@reg+1
-	staa	6,x
+	ldaa	@reg
 	stab	7,x
-	ldaa	@reg+2
+	staa	6,x
 	ldab	@reg+3
-	staa	8,x
+	ldaa	@reg+2
 	stab	9,x
-	ldaa	@reg+4
+	staa	8,x
 	ldab	@reg+5
-	staa	10,x
+	ldaa	@reg+4
 	stab	11,x
+	staa	10,x
 	clra
 	clrb
 	jmp	ret2

@@ -5,8 +5,8 @@
 	.export tosgeeax
 
 tosgeeax:
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	tsx
 	ldaa 2,x
 	cmpa @sreg

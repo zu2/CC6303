@@ -16,8 +16,8 @@ tosmodeax:
 nosignfix:
 		pshb
 		psha
-		ldaa @sreg
 		ldab @sreg+1
+		ldaa @sreg
 		pshb
 		psha
 		;

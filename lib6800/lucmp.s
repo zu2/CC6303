@@ -8,8 +8,8 @@
 ;
 toslucmp:
 	tsx
-	staa @tmp	; Save the low 16bits
 	stab @tmp+1
+	staa @tmp	; Save the low 16bits
 	; Compare the high word byte by byte
 	ldaa 4,x
 	suba @sreg

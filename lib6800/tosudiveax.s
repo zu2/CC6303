@@ -12,19 +12,19 @@ tosudiveax:
 		; two
 		pshb
 		psha
-		ldaa @sreg
 		ldab @sreg+1
+		ldaa @sreg
 		pshb
 		psha
 		tsx
 		jsr div32x32
 		; Extract the result
-		ldaa 6,x
 		ldab 7,x
-		staa @sreg
+		ldaa 6,x
 	        stab @sreg+1
-		ldaa 8,x
+		staa @sreg
 		ldab 9,x
+		ldaa 8,x
 		; Fix up the stack
 		ins
 		ins

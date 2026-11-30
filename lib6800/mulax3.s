@@ -6,8 +6,8 @@
 	.code
 
 mulax3:
-	staa @tmp1
 	stab @tmp1+1
+	staa @tmp1
 	lslb
 	rola
 	addb @tmp1+1

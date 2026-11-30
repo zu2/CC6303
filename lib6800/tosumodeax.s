@@ -22,10 +22,10 @@ tosumodeax:
 		ins
 		ins
 		ins
-		ldaa @tmp2
-		staa @sreg
 		ldab @tmp2+1
 		stab @sreg+1
-		ldaa @tmp3
+		ldaa @tmp2
+		staa @sreg
 		ldab @tmp3+1
+		ldaa @tmp3
 		jmp pop4

@@ -27,8 +27,8 @@
 
 div16x16:
 	; TODO - should be we spot div by 0 and trap out ?
-	staa @tmp1		; divisor
 	stab @tmp1+1
+	staa @tmp1		; divisor
 	stx @tmp		; dividend
 	ldx #16			; bit count
 	clra

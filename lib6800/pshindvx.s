@@ -14,8 +14,8 @@
 pshindvx:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 1,x
 	ldaa 0,x
 	pshb
@@ -24,8 +24,8 @@ pshindvx:
 pshindvx1:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 2,x
 	ldaa 1,x
 	pshb
@@ -34,8 +34,8 @@ pshindvx1:
 pshindvx2:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 3,x
 	ldaa 2,x
 	pshb
@@ -44,8 +44,8 @@ pshindvx2:
 pshindvx3:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 4,x
 	ldaa 3,x
 	pshb
@@ -54,8 +54,8 @@ pshindvx3:
 pshindvx4:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 5,x
 	ldaa 4,x
 	pshb
@@ -64,8 +64,8 @@ pshindvx4:
 pshindvx5:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 6,x
 	ldaa 5,x
 	pshb
@@ -74,8 +74,8 @@ pshindvx5:
 pshindvx6:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
+	staa @tmp
 	ldab 7,x
 	ldaa 6,x
 	pshb
@@ -84,10 +84,10 @@ pshindvx6:
 pshindvx7:
 	pula
 	pulb
-	staa @tmp
 	stab @tmp+1
-	ldaa 7,x
+	staa @tmp
 	ldab 8,x
+	ldaa 7,x
 	pshb
 	psha
 	jmp @jmptmp

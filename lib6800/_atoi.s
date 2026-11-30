@@ -36,18 +36,18 @@ digits:
 	cmpb	#9
 	bhi	done
 	stab	@tmp2+1
-	ldaa	@tmp1
 	ldab	@tmp1+1
+	ldaa	@tmp1
 	jsr	mulax10
 	addb	@tmp2+1
 	adca	#0
-	staa	@tmp1
 	stab	@tmp1+1
+	staa	@tmp1
 	inx
 	bra	digits
 done:
-	ldaa	@tmp1
 	ldab	@tmp1+1
+	ldaa	@tmp1
 	tst	@tmp2
 	beq	result
 	nega

@@ -17,6 +17,6 @@ loop:
 next:
 	tsta
 	bne	loop
-	ldaa	@tmp
 	ldab	@tmp+1
+	ldaa	@tmp
 	jmp	ret4

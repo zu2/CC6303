@@ -36,6 +36,6 @@ nomatch:
 	clrb
 	jmp	ret8
 match:
-	ldaa	@tmp
 	ldab	@tmp+1
+	ldaa	@tmp
 	jmp	ret8

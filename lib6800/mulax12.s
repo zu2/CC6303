@@ -11,8 +11,8 @@ mulax12:
 	rola			; x 2
 	lslb
 	rola			; x 4
-	staa @tmp
 	stab @tmp+1		; save
+	staa @tmp
 	lslb
 	rola			; x 8
 	addb @tmp+1

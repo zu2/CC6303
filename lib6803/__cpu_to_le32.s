@@ -11,11 +11,11 @@ __cpu_to_le32:
 __le32_to_cpu:
 	; Argument at 2-5,x, result in sreg:D
 	tsx
-	ldaa 5,x
 	ldab 4,x
+	ldaa 5,x
 	std @sreg
-	ldaa 3,x
 	ldab 2,x
+	ldaa 3,x
 	rts
 
 __cpu_to_be32:

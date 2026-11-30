@@ -37,6 +37,6 @@ pad:
 	bne	pad
 done:
 	tsx
-	ldaa	6,x		; return dest
 	ldab	7,x
+	ldaa	6,x		; return dest
 	jmp	ret6

@@ -9,8 +9,8 @@
 mulax10:
 	lslb
 	rola			; x 2
-	staa @tmp
 	stab @tmp+1		; save
+	staa @tmp
 	lslb
 	rola			; x 4
 	lslb

@@ -48,12 +48,12 @@ nosignfix2:
 		jsr div32x32
 		; We now have the positive result. Bit 0 of @tmp4 tells us
 		; if we need to negate the answer
-		ldaa 6,x
 		ldab 7,x
-		staa @sreg
+		ldaa 6,x
 		stab @sreg+1
-		ldaa 8,x
+		staa @sreg
 		ldab 9,x
+		ldaa 8,x
 		tst @tmp4
 		bpl popout
 		jsr negeax

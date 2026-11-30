@@ -59,8 +59,8 @@ loop:		; Shift the dividend left and set bit 0 assuming that
 		subb DIVIS+3,x
 		ldaa @tmp3
 		sbca DIVIS+2,x
-		staa @tmp3
 		stab @tmp3+1
+		staa @tmp3
 		ldab @tmp2+1
 		ldaa @tmp2
 		sbcb DIVIS+1,x
@@ -68,12 +68,12 @@ loop:		; Shift the dividend left and set bit 0 assuming that
 		; Want to subtract (R - D >= 0)
 		bcc skip
 		; No subtract, so put back the low 16bits we mushed
-		ldaa @tmp3
 		ldab @tmp3+1
+		ldaa @tmp3
 		addb DIVIS+3,x
 		adca DIVIS+2,x
-		staa @tmp3
 		stab @tmp3+1
+		staa @tmp3
 		; We guessed the wrong way for Q(i). Clear Q(i) which is
 		; in the lowest bit and we know is set so using dec is safe
 		dec DIVID+3,x
@@ -84,8 +84,8 @@ done:
 		; We do want to subtract - write back the other bits
 skip:
 		; R -= D
-		staa @tmp2
 		stab @tmp2+1
+		staa @tmp2
 		dec @tmp
 		bne loop
 		rts

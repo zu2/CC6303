@@ -10,8 +10,8 @@
 		.code
 tosmuleax:
 tosumuleax:
-		staa @tmp	; D into tmp to free registers sreg:tmp is now the value
 		stab @tmp+1
+		staa @tmp	; D into tmp to free registers sreg:tmp is now the value
 		clra
 		psha		; Work space to zero
 		psha		; We will iteratively add to this for each 1 bit

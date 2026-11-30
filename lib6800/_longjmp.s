@@ -6,22 +6,22 @@
 _longjmp:
 	tsx
 	ldx	4,x
-	ldaa	4,x
 	ldab	5,x
-	staa	@fp
+	ldaa	4,x
 	stab	@fp+1
-	ldaa	6,x
+	staa	@fp
 	ldab	7,x
-	staa	@reg
+	ldaa	6,x
 	stab	@reg+1
-	ldaa	8,x
+	staa	@reg
 	ldab	9,x
-	staa	@reg+2
+	ldaa	8,x
 	stab	@reg+3
-	ldaa	10,x
+	staa	@reg+2
 	ldab	11,x
-	staa	@reg+4
+	ldaa	10,x
 	stab	@reg+5
+	staa	@reg+4
 	tsx
 	ldab	3,x
 	ldaa	2,x
