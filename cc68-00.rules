@@ -2176,69 +2176,6 @@ L%3
 	jsr bool%3
 
 #
-#	Some more big patterns the compiler struggles with
-#
-	ldab _%1+1
-	ldaa _%1
-	pshb
-	psha
-	ldab %3
-	ldaa %2
-	stab @sreg+1
-	staa @sreg
-	ldab %5
-	ldaa %4
-	jsr dopulx
-=
-	ldx _%1
-	ldab %3
-	ldaa %2
-	stab @sreg+1
-	staa @sreg
-	ldab %5
-	ldaa %4
-
-	ldab #<$%2
-	ldaa #>$%1
-	pshb
-	psha
-	ldab %4
-	ldaa %3
-	stab @sreg+1
-	staa @sreg
-	ldab %6
-	ldaa %5
-	jsr dopulx
-=
-	ldx #$%1%2
-	ldab %4
-	ldaa %3
-	stab @sreg+1
-	staa @sreg
-	ldab %6
-	ldaa %5
-
-	ldab %1+1,x
-	ldaa %1,x
-	pshb
-	psha
-	ldab %3
-	ldaa %2
-	stab @sreg+1
-	staa @sreg
-	ldab %5
-	ldaa %4
-	jsr dopulx
-=
-	ldx %1,x
-	ldab %3
-	ldaa %2
-	stab @sreg+1
-	staa @sreg
-	ldab %5
-	ldaa %4
-
-#
 #	More X optimisations
 #
 	jsr loadtos
