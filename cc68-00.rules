@@ -840,7 +840,7 @@ L%3
 	jsr dtox
 	ldab @tmp2+1
 	ldaa @tmp2
-	stab $01,x
+	stab $00+1,x
 	staa $00,x
 =
 	jsr dtoxstoretmp2
@@ -865,7 +865,7 @@ L%3
 	jsr dtoxldb
 
 	jsr dtox
-	ldab $01,x
+	ldab $00+1,x
 	ldaa $00,x
 =
 	jsr dtoxldw
