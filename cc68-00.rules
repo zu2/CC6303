@@ -976,8 +976,8 @@ L%3
 #
 #	Constant FF00, not that common but it's free
 #
-	ldaa #$FF
 	clrb
+	ldaa #$FF
 	pshb
 	psha
 	;invalid DP
@@ -991,8 +991,8 @@ L%3
 #
 #	Constant 0100, not that common but it's free
 #
-	ldaa #$01
 	clrb
+	ldaa #$01
 	pshb
 	psha
 	;invalid DP
@@ -1536,15 +1536,15 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	ldaa #%2
 	clrb
+	ldaa #%2
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	ldx %1,x
-	ldaa #%2
 	clrb
+	ldaa #%2
 	stab %3+1,x
 	staa %3,x
 
@@ -1583,15 +1583,15 @@ L%3
 	ldaa _%1
 	pshb
 	psha
-	ldaa #%2
 	clrb
+	ldaa #%2
 	jsr dopulx
 	stab %3+1,x
 	staa %3,x
 =
 	ldx _%1
-	ldaa #%2
 	clrb
+	ldaa #%2
 	stab %3+1,x
 	staa %3,x
 
