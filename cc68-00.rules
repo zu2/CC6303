@@ -868,43 +868,37 @@ L%3
 =
 	;invalid DP
 
-# 16bit post increment
-	ldab %1+1,x
-	ldaa %1,x
-	stab @tmp+1
-	staa @tmp
-	addb #%2
-	adca #%3
-	stab %1+1,x
-	staa %1,x
-	ldab @tmp+1
-	ldaa @tmp
+# Discard unused primary results. Condition codes are also dead here.
+	subb #%1
+	sbca #%2
 	;invalid DP
 =
-	ldab %1+1,x
-	ldaa %1,x
-	addb #%2
-	adca #%3
-	stab %1+1,x
-	staa %1,x
 	;invalid DP
 
-	ldab %1+1,x
-	ldaa %1,x
-	stab @tmp+1
-	staa @tmp
-	adda #%2
-	stab %1+1,x
-	staa %1,x
-	ldab @tmp+1
-	ldaa @tmp
+	addb #%1
+	adca #%2
 	;invalid DP
 =
-	ldab %1+1,x
-	ldaa %1,x
-	adda #%2
-	stab %1+1,x
-	staa %1,x
+	;invalid DP
+
+	suba #%1
+	;invalid DP
+=
+	;invalid DP
+
+	adda #%1
+	;invalid DP
+=
+	;invalid DP
+
+	incb
+	;invalid DP
+=
+	;invalid DP
+
+	decb
+	;invalid DP
+=
 	;invalid DP
 
 #
