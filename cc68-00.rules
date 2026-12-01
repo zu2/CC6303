@@ -2118,6 +2118,31 @@ L%3
 	ldab %2,x
 	ldaa %2+1,x
 
+# Store word constants through pointers pushed by pshindvx.
+	jsr pshindvx%1
+	ldab #%3
+	ldaa #%2
+	jsr dopulxstd
+=
+	ldx %1,x
+	ldab #%3
+	ldaa #%2
+	stab $00+1,x
+	staa $00,x
+
+	jsr pshindvx%1
+	ldab #%3
+	ldaa #%2
+	jsr dopulx
+	stab %4+1,x
+	staa %4,x
+=
+	ldx %1,x
+	ldab #%3
+	ldaa #%2
+	stab %4+1,x
+	staa %4,x
+
 #
 #	8bit initialize of a local into space just created
 #
