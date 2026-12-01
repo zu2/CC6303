@@ -11,6 +11,7 @@ OBJ += tosshreax.o tosasleax.o
 OBJ += tosudiveax.o tosmodeax.o tosdiveax.o
 OBJ += divide.o divide32x32.o
 OBJ += fixfp.o dtox.o lateadjustsp.o dopulx.o addeqstatic.o des.o
+OBJ += dswapxstore.o dtoxstoreb0.o
 OBJ += laddeqstatic16.o baddeqstatic.o
 OBJ += storedpush.o dopulxstb.o dopulxstd.o storetos.o
 OBJ += loadtos.o pshindvx.o pshindvlx.o ret.o leasp.o

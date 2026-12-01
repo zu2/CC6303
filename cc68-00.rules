@@ -1891,6 +1891,14 @@ L%3
 	psha
 	tsx
 
+# Duplicate the top word without moving X from the old top of stack.
+	jsr loadtos
+	pshb
+	psha
+=
+	tsx
+	jsr pshindvx
+
 #
 #	Save to top of stack
 #
@@ -2036,14 +2044,14 @@ L%3
 	ldaa %3
 
 #
-#	Convoluted structure assignments
+#	Store a word constant through a computed address
 #
 	pshb
 	psha
-	ldaa #$%1
 	ldab #$%2
-	staa @tmp2
+	ldaa #$%1
 	stab @tmp2+1
+	staa @tmp2
 	pula
 	pulb
 	addb #$%3
@@ -2057,10 +2065,10 @@ L%3
 
 	pshb
 	psha
-	ldaa #$%1
 	ldab #$%2
-	staa @tmp2
+	ldaa #$%1
 	stab @tmp2+1
+	staa @tmp2
 	pula
 	pulb
 	adda #$%3
@@ -2132,6 +2140,27 @@ L%3
 	ldab %1
 	cmpb %2
 	jsr bool%3
+
+#
+#	Clear one byte through a computed address
+#
+	clr @tmp2
+	clr @tmp2+1
+	addb #%1
+	adca #%2
+	jsr dtoxstoretmp2b
+=
+	addb #%1
+	adca #%2
+	jsr dtoxstoreb0
+
+	clr @tmp2
+	clr @tmp2+1
+	adda #%1
+	jsr dtoxstoretmp2b
+=
+	adda #%1
+	jsr dtoxstoreb0
 
 #
 #	More X optimisations

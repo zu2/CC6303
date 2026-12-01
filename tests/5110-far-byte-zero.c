@@ -1,10 +1,10 @@
 static unsigned char bytes[302];
 unsigned char *p = bytes;
 
-static void clear_bytes(void)
+static int clear_bytes(void)
 {
     p[256] = 0;
-    p[300] = 0;
+    return (p[300] = 0) + 7;
 }
 
 int main(void)
@@ -15,7 +15,8 @@ int main(void)
     bytes[299] = 4;
     bytes[300] = 5;
     bytes[301] = 6;
-    clear_bytes();
+    if (clear_bytes() != 7)
+        return 1;
     return bytes[255] != 1 || bytes[256] != 0 || bytes[257] != 3 ||
            bytes[299] != 4 || bytes[300] != 0 || bytes[301] != 6;
 }
