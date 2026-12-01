@@ -1170,8 +1170,8 @@ L%3
 	ldaa %1,x
 	pshb
 	psha
-	ldaa #%3
 	clrb
+	ldaa #%3
 	stab @%2+1
 	staa @%2
 	pula
