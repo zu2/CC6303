@@ -337,6 +337,7 @@
 =
 	ldab %1
 	jne %2
+	ldd %3
 
 # Pointless stack
 	pshb
