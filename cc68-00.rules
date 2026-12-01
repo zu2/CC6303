@@ -753,7 +753,7 @@ L%3
 	jsr dopulxstb
 
 	jsr dopulx
-	stab $01,x
+	stab $00+1,x
 	staa $00,x
 =
 	jsr dopulxstd
