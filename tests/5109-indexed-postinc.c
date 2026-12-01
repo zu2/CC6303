@@ -2,14 +2,7 @@ static unsigned char bytes[6] = {1, 2, 3, 7, 5, 6};
 
 static unsigned int increment(void)
 {
-    __asm__("clra\n"
-            "ldx #%v\n"
-            "ldab $03,x\n"
-            "stab @tmp1\n"
-            "incb\n"
-            "stab $03,x\n"
-            "ldab @tmp1", bytes);
-    return __AB__;
+    return bytes[3]++;
 }
 
 int main(void)
