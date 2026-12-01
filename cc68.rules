@@ -203,30 +203,6 @@
 	pshb
 	;invalid DP
 
-	clrb
-	clra
-	std %1
-	;invalid DP
-	clrb
-	clra
-=
-	clrb
-	clra
-	std %1
-	;invalid DP
-
-	clrb
-	clra
-	std %1
-	;invalid XDP
-	clrb
-	clra
-=
-	clrb
-	clra
-	std %1
-	;invalid XDP
-
 # Similar idea for constants
 	ldab #%1
 	pshb
@@ -967,15 +943,6 @@ L%1:
 	stab %1
 	ldd %2
 
-	clrb
-	clra
-	stab %1
-	ldd %2
-=
-	clrb
-	stab %1
-	ldd %2
-
 # Pointer chases that can use X directly
 	ldd %1
 	std @tmp
@@ -1059,14 +1026,6 @@ L%1:
 	inc %1
 	ldab %1
 	clra
-
-# Repeat clears
-	clra
-	ldab %1
-	clra
-=
-	clra
-	ldab %1
 
 # Call cleanups(no internal X using helpers start with an underscore) 
 	ldd %1
