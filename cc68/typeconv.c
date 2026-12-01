@@ -98,6 +98,8 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType)
         if (ED_IsLVal (Expr) && IsQualVolatile (OldType) &&
             (IsClassInt (OldType) || IsTypePtr (OldType))) {
             LoadExpr (CF_NONE, Expr);
+        } else if (!IsTypeVoid (OldType)) {
+            g_statement();
         }
         ED_MakeRVal (Expr);     /* Never an lvalue */
         goto ExitPoint;
