@@ -1289,78 +1289,6 @@ L%3
 	stab %3+1,x
 	staa %3,x
 
-# 16bit of X high byte 0 no requirement for keeping D
-	ldab %1+1,x
-	ldaa %1,x
-	pshb
-	psha
-	ldab #%2
-	clra
-	jsr dopulx
-	stab %3+1,x
-	staa %3,x
-	;invalid DP
-=
-	ldx %1,x
-	ldab #%2
-	clr %3,x
-	stab %3+1,x
-	;invalid DP
-
-# 16bit static high byte 0 no requirement for keeping D
-	ldab _%1+1
-	ldaa _%1
-	pshb
-	psha
-	ldab #%2
-	clra
-	jsr dopulx
-	stab %3+1,x
-	staa %3,x
-	;invalid DP
-=
-	ldx _%1
-	ldab #%2
-	clr %3,x
-	stab %3+1,x
-	;invalid DP
-
-# 16bit of X low byte 0 no requirement for keeping D
-	ldab %1+1,x
-	ldaa %1,x
-	pshb
-	psha
-	ldaa #%2
-	clrb
-	jsr dopulx
-	stab %3+1,x
-	staa %3,x
-	;invalid DP
-=
-	ldx %1,x
-	ldaa #%2
-	staa %3,x
-	clr %3+1,x
-	;invalid DP
-
-# 16bit of static low byte 0 no requirement for keeping D
-	ldab _%1+1
-	ldaa _%1
-	pshb
-	psha
-	ldaa #%2
-	clrb
-	jsr dopulx
-	stab %3+1,x
-	staa %3,x
-	;invalid DP
-=
-	ldx _%1
-	ldaa #%2
-	staa %3,x
-	clr %3+1,x
-	;invalid DP
-
 # 16bit of X, clear, no requirement for keeping D
 	ldab %1+1,x
 	ldaa %1,x
@@ -1836,6 +1764,29 @@ L%3
 =
 	clr %1,x
 	clr %2,x
+	;invalid DP
+
+# AB is dead. Keep the low-byte-before-high-byte store order.
+	ldab #%2
+	clra
+	stab %1+1,x
+	staa %1,x
+	;invalid DP
+=
+	ldab #%2
+	stab %1+1,x
+	clr %1,x
+	;invalid DP
+
+	clrb
+	ldaa #%2
+	stab %1+1,x
+	staa %1,x
+	;invalid DP
+=
+	ldaa #%2
+	clr %1+1,x
+	staa %1,x
 	;invalid DP
 
 #
