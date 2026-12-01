@@ -527,29 +527,6 @@ L%3
 	ldab %4
 	ldaa %3
 
-# n++/n-- with unused result
-	ldab %1+1
-	ldaa %1
-	pshb
-	psha
-	addb #%2
-	adca #%3
-	stab %1+1
-	staa %1
-	pula
-	pulb
-	ldab %5
-	ldaa %4
-=
-	ldab %1+1
-	ldaa %1
-	addb #%2
-	adca #%3
-	stab %1+1
-	staa %1
-	ldab %5
-	ldaa %4
-
 # Clean up tsx tsx
 
 	tsx
