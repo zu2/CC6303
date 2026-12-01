@@ -797,31 +797,6 @@ L%1:
 	ldd %1
 	subd @one
 
-# re-order constant add
-	ldx %1
-	pshx
-	ldd #%2
-	tsx
-	std @tmp
-	ldd $00,x
-	pulx
-	subd @tmp
-=
-	ldd %1
-	subd #%2
-
-	ldx %1
-	pshx
-	ldd @one
-	tsx
-	std @tmp
-	ldd $00,x
-	pulx
-	subd @tmp
-=
-	ldd %1
-	subd @one
-
 # re-order some assignments of constant to computed address
 # Can't do this for locals (we need X then)
 # Int versions then char versions
