@@ -753,12 +753,6 @@ L%3
 	jsr dopulxstb
 
 	jsr dopulx
-	stab $00+1,x
-	staa $00,x
-=
-	jsr dopulxstd
-
-	jsr dopulx
 	psha
 	stab $02+1,x
 	staa $02,x
@@ -1661,6 +1655,13 @@ L%3
 	clrb
 	clra
 	stab %2,x
+
+# Use the store helper after trying the direct store patterns.
+	jsr dopulx
+	stab $00+1,x
+	staa $00,x
+=
+	jsr dopulxstd
 
 #
 #	The next batch need expanding to cover cases where they are followed
