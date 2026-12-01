@@ -758,6 +758,18 @@ L%3
 =
 	jsr dopulxstd
 
+	jsr dopulx
+	psha
+	stab $02+1,x
+	staa $02,x
+	ldaa @sreg
+	staa $00,x
+	ldaa @sreg+1
+	staa $01,x
+	pula
+=
+	jsr dopulxstl
+
 #
 #	We also sometimes push d, clear tmp2 and pop
 #
