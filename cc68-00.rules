@@ -370,20 +370,6 @@
 	clra
 	stab %2
 	staa %1
-	;invalid DP
-	clrb
-	clra
-=
-	clrb
-	clra
-	stab %2
-	staa %1
-	;invalid DP
-
-	clrb
-	clra
-	stab %2
-	staa %1
 	;invalid XDP
 	clrb
 	clra
@@ -426,24 +412,6 @@
 	ldx %1
 =
 	stx %1
-
-	stab %2
-	staa %1
-	;invalid DP
-	ldab %2
-	ldaa %1
-=
-	stab %2
-	staa %1
-
-	stab %2
-	staa %1
-	;invalid XDP
-	ldab %2
-	ldaa %1
-=
-	stab %2
-	staa %1
 
 # Pointless stack
 	pshb
@@ -497,15 +465,6 @@
 =
 	clrb
 	clra
-
-# Silly reloads (safe as we don't load X)
-	stab %2
-	staa %1
-	ldab %2
-	ldaa %1
-=
-	stab %2
-	staa %1
 
 #	Branches
 #
@@ -597,13 +556,6 @@ L%3
 	tsx
 =
 	tsx
-
-	ldab %1
-	clra
-	clra
-=
-	ldab %1
-	clra
 
 # Repeat clears for 8bit work
 	clra
@@ -1061,20 +1013,6 @@ L%3
 =
 	ldab %1
 	jsr dopulxstb
-	;invalid DP
-
-#
-#	Push of 0 that is then replaced by other data
-#
-	clrb
-	clra
-	pshb
-	psha
-	;invalid DP
-=
-	clra
-	psha
-	psha
 	;invalid DP
 
 #
@@ -1803,29 +1741,6 @@ L%3
 	staa %1,x
 	;invalid DP
 
-#
-#	Store optimisations
-#
-	clrb
-	clra
-	stab _%1+1
-	staa _%1
-	;invalid DP
-=
-	clr _%1
-	clr _%1+1
-	;invalid DP
-
-	clrb
-	clra
-	stab %1+1,x
-	staa %1,x
-	;invalid DP
-=
-	clr %1,x
-	clr %1+1,x
-	;invalid DP
-
 
 ############################################################################
 #
@@ -2410,10 +2325,6 @@ L%3
 #
 #	Remove any post cleanup TSX dups
 #
-	tsx
-	tsx
-=
-	tsx
 
 	tsx
 %1:
