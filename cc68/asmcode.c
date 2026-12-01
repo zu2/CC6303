@@ -42,6 +42,8 @@
 
 
 
+#include <string.h>
+
 /* common */
 #include "check.h"
 
@@ -64,13 +66,17 @@
 int CodeRangeIsEmpty (const CodeMark* Start, const CodeMark* End)
 /* Return true if the given code range is empty (no code between Start and End) */
 {
-    int Empty;
-    Empty = (Start->Text == End->Text);
-    if (Empty) {
-        /* Safety */
-        CHECK (Start->SP == End->SP);
+    TextList* T;
+
+    /* Optimizer hints do not count as generated code. */
+    for (T = Start->Text->next; T != End->Text->next; T = T->next) {
+        if (strcmp (T->str, ";invalid DP") != 0 &&
+            strcmp (T->str, ";invalid XDP") != 0) {
+            return 0;
+        }
     }
-    return Empty;
+    CHECK (Start->SP == End->SP);
+    return 1;
 }
 
 

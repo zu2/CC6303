@@ -3907,6 +3907,9 @@ void hie0 (ExprDesc *Expr)
 {
     hie1 (Expr);
     while (CurTok.Tok == TOK_COMMA) {
+        if (!IsTypeVoid (Expr->Type)) {
+            g_statement();
+        }
         NextToken ();
         hie1 (Expr);
     }

@@ -477,6 +477,9 @@ static void ForStatement (void)
     HaveIncExpr = (CurTok.Tok != TOK_RPAREN);
     if (HaveIncExpr) {
         Expression0 (&lval3);
+        if (!IsTypeVoid (lval3.Type)) {
+            g_statement();
+        }
     }
 
     /* Jump to the test */
@@ -667,8 +670,6 @@ int Statement (int* PendingToken)
             break;
 
         default:
-            /* Tell the optimizer this is a new block */
-            g_statement();
             /* Remember the current code position */
             GetCodePos (&Start);
             /* Actual statement */
@@ -687,6 +688,10 @@ int Statement (int* PendingToken)
                 !IsTypeVoid (Expr.Type)         &&
                 IS_Get (&WarnNoEffect)) {
                 Warning ("Statement has no effect");
+            }
+            if (!IsTypeVoid (Expr.Type)) {
+                /* The expression result is unused. */
+                g_statement();
             }
             CheckSemi (PendingToken);
     }
