@@ -1373,6 +1373,20 @@ L%3
 	clr %2,x
 	;invalid DP
 
+# Zero byte store after dopulx/stab has been folded into dopulxstb.
+	ldab _%1+1
+	ldaa _%1
+	pshb
+	psha
+	clrb
+	clra
+	jsr dopulxstb
+	;invalid DP
+=
+	ldx _%1
+	clr ,x
+	;invalid DP
+
 # 8bit of static, zero, no requirement to keep D
 	ldab _%1+1
 	ldaa _%1
