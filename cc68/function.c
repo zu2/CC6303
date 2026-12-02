@@ -240,11 +240,7 @@ void F_AllocLocalSpace (Function* F)
         /* Create space on the stack */
         g_space (F->Reserved, 0);
 
-        /* Correct the stack pointer */
-        StackPtr -= F->Reserved;
-
-        /* Nothing more reserved */
-        F->Reserved = 0;
+        F_AdjustLocalSpace (F);
     }
 }
 

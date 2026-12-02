@@ -292,9 +292,7 @@ void CollDeleteItem (Collection* C, const void* Item)
     int Index = CollIndex (C, Item);
     CHECK (Index >= 0);
 
-    /* Delete the item with this index */
-    --C->Count;
-    memmove (C->Items+Index, C->Items+Index+1, (C->Count-Index) * sizeof (void*));
+    CollDelete (C, Index);
 }
 
 

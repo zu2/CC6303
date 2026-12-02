@@ -891,8 +891,7 @@ static int GenOffset(unsigned Flags, int Offs, int save_d, int exact)
                is small. Use inx if cheaper */
             if (exact && Offs < (save_d ? 5 : 7)) {
                 AddCodeLine("ldx @fp");
-                while(Offs--)
-                    AddCodeLine("inx");
+                AddByINX(Offs);
                 return 0;
             }
             /* On a non 6800 processor we can add 0-255 with ABX. This costs
@@ -948,12 +947,7 @@ static int GenOffset(unsigned Flags, int Offs, int save_d, int exact)
             AddCodeLine("psha");
         }
         AssignD(Offs + 1, 0);		/* So it matches a TSX based offset */
-	if (CPU != CPU_6800){
-	    AddCodeLine("addd @tmp");
-	}else{
-	    AddCodeLine("addb @tmp+1");
-	    AddCodeLine("adca @tmp");
-	}
+        AddD("@tmp", 0);
 
         DToX();
         if (save_d) {
@@ -1748,13 +1742,7 @@ void g_leasp (unsigned Flags, int Offs)
     if (Offs < 1018 && CPU != CPU_6800) {
         InvalidateX();	/* OPTIMIZE: rework off existing X if we can */
         AddCodeLine("tsx");
-        if (Offs >= 255) {
-            AddCodeLine("ldab #255");
-            while(Offs >= 255) {
-                AddCodeLine("abx");
-                Offs -= 255;
-            }
-        }
+        Offs = AddByABX255(Offs);
         if (Offs) {
             AddCodeLine("ldab #$%02X", Offs);
             AddCodeLine("abx");
@@ -5558,8 +5546,7 @@ void g_initstatic (unsigned InitLabel, unsigned VarLabel, unsigned Size)
 void g_save_regvar(int Offset, int Reg, unsigned Size)
 {
     if (CPU == CPU_6800) {
-        AddCodeLine("ldab @reg+%u", Reg + 1);
-        AddCodeLine("ldaa @reg+%u", Reg);
+        g_getstatic(CF_INT | CF_REGVAR, Reg, 0);
         AddCodeLine("pshb");
         AddCodeLine("psha");
     } else {
