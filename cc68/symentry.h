@@ -117,6 +117,7 @@ struct CodeEntry;
 #define SC_SPADJUSTMENT 0x40000U
 #define SC_GOTO_IND     0x80000U        /* Indirect goto */
 #define SC_EXPLICIT_SIGNEDNESS 0x100000U /* Typedef preserves an explicit sign */
+#define SC_HAVEFAM      0x200000U       /* Struct/union contains a flexible array member */
 
 
 
@@ -241,6 +242,16 @@ INLINE int SymIsDef (const SymEntry* Sym)
 }
 #else
 #  define SymIsDef(Sym)     (((Sym)->Flags & SC_DEF) == SC_DEF)
+#endif
+
+#if defined(HAVE_INLINE)
+INLINE int SymHasFlexibleArrayMember (const SymEntry* Sym)
+/* Return true if the struct/union contains a flexible array member. */
+{
+    return (Sym->Flags & SC_HAVEFAM) != 0;
+}
+#else
+#  define SymHasFlexibleArrayMember(Sym) (((Sym)->Flags & SC_HAVEFAM) != 0)
 #endif
 
 #if defined(HAVE_INLINE)

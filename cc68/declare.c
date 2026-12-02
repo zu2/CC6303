@@ -610,6 +610,7 @@ static SymEntry* ParseUnionDecl (const char* Name)
     unsigned  FieldSize;
     int       FieldWidth;       /* Width in bits, -1 if not a bit-field */
     SymTable* FieldTab;
+    SymEntry* UnionTagEntry;
 
 
     if (CurTok.Tok != TOK_LCURLY) {
@@ -618,7 +619,7 @@ static SymEntry* ParseUnionDecl (const char* Name)
     }
 
     /* Add a forward declaration for the struct in the current lexical level */
-    AddStructSym (Name, SC_UNION, 0, 0);
+    UnionTagEntry = AddStructSym (Name, SC_UNION, 0, 0);
 
     /* Skip the curly brace */
     NextToken ();
@@ -642,6 +643,11 @@ static SymEntry* ParseUnionDecl (const char* Name)
 
             /* Get type and name of the struct field */
             ParseDecl (&Spec, &Decl, DM_ACCEPT_IDENT);
+            if (IsClassStruct (Decl.Type) &&
+                (Decl.Ident[0] != '\0' || IS_Get (&Standard) >= STD_CC68) &&
+                SymHasFlexibleArrayMember (GetSymEntry (Decl.Type))) {
+                UnionTagEntry->Flags |= SC_HAVEFAM;
+            }
 
             /* Check for a bit-field declaration */
             FieldWidth = ParseFieldWidth (&Decl);
@@ -716,6 +722,7 @@ static SymEntry* ParseStructDecl (const char* Name)
     int       BitOffs;          /* Bit offset for bit-fields */
     int       FieldWidth;       /* Width in bits, -1 if not a bit-field */
     SymTable* FieldTab;
+    SymEntry* StructTagEntry;
 
 
     if (CurTok.Tok != TOK_LCURLY) {
@@ -724,7 +731,7 @@ static SymEntry* ParseStructDecl (const char* Name)
     }
 
     /* Add a forward declaration for the struct in the current lexical level */
-    AddStructSym (Name, SC_STRUCT, 0, 0);
+    StructTagEntry = AddStructSym (Name, SC_STRUCT, 0, 0);
 
     /* Skip the curly brace */
     NextToken ();
@@ -759,6 +766,12 @@ static SymEntry* ParseStructDecl (const char* Name)
 
             /* Get type and name of the struct field */
             ParseDecl (&Spec, &Decl, DM_ACCEPT_IDENT);
+            if (IsClassStruct (Decl.Type) &&
+                (Decl.Ident[0] != '\0' || IS_Get (&Standard) >= STD_CC68) &&
+                SymHasFlexibleArrayMember (GetSymEntry (Decl.Type))) {
+                StructTagEntry->Flags |= SC_HAVEFAM;
+                Error ("Invalid use of struct with flexible array member");
+            }
 
             /* Check for a bit-field declaration */
             FieldWidth = ParseFieldWidth (&Decl);
@@ -801,6 +814,7 @@ static SymEntry* ParseStructDecl (const char* Name)
                     Error ("Flexible array member cannot be first struct field");
                 }
                 FlexibleMember = 1;
+                StructTagEntry->Flags |= SC_HAVEFAM;
                 /* Assume zero for size calculations */
                 SetElementCount (Decl.Type, FLEXIBLE);
             }
@@ -1550,6 +1564,11 @@ static void CheckArrayElementType (const Type* T)
                 (!IsTypeArray (T) || GetElementCount (T) == UNSPECIFIED) &&
                 (!IsTypeVoid (T) || IS_Get (&Standard) != STD_CC68)) {
                 Error ("Array element type is incomplete or has zero size");
+                return;
+            }
+            if (IsClassStruct (T) &&
+                SymHasFlexibleArrayMember (GetSymEntry (T))) {
+                Error ("Invalid use of struct with flexible array member");
                 return;
             }
         } else {

@@ -136,6 +136,7 @@ void DumpSymEntry (FILE* F, const SymEntry* E)
         { "SC_DEF",         SC_DEF              },
         { "SC_REF",         SC_REF              },
         { "SC_ZEROPAGE",    SC_ZEROPAGE         },
+        { "SC_HAVEFAM",     SC_HAVEFAM          },
     };
 
     unsigned I;
