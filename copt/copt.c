@@ -90,7 +90,7 @@ void connect(struct lnode* p1, struct lnode* p2)
 char* install(char* str)
 {
     register struct hnode* p;
-    register char *p1, *p2, *s;
+    register char *s;
     register int i;
     static struct hnode {
         char* h_str;
@@ -103,9 +103,8 @@ char* install(char* str)
     i = abs(i) % HSIZE;
 
     for (p = htab[i]; p; p = p->h_ptr)
-        for (p1 = str, p2 = p->h_str; *p1++ == *p2++;)
-            if (p1[-1] == '\0')
-                return (p->h_str);
+        if (strcmp(str, p->h_str) == 0)
+            return (p->h_str);
 
     p = (struct hnode*)malloc(sizeof *p);
     if (p == NULL)

@@ -566,8 +566,7 @@ void link_phase(void)
 	if (mapfile) {
 		/* For now output a map file. One day we'll have debug symbols
 		   nailed to the binary */
-		char *n = malloc(strlen(target) + 5);
-		sprintf(n, "%s.map", target);
+		char *n = extend(target, ".map");
 		add_argument("-m");
 		add_argument(n);
 	}

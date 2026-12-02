@@ -89,7 +89,7 @@ size_t FP_F_Size (void)
 unsigned char* FP_F_Data (Float Val)
 /* Return the raw data of a float in a malloc'ed buffer. Free after use. */
 {
-    return memcpy (xmalloc (F_SIZE), &Val.V, F_SIZE);
+    return xdup (&Val.V, F_SIZE);
 }
 
 
@@ -174,7 +174,7 @@ unsigned char* FP_D_Data (Double Val)
 /* Return the raw data of a double in a malloc'ed buffer. Free after use. */
 {
     float F = (float) Val.V;
-    return memcpy (xmalloc (F_SIZE), &F, F_SIZE);
+    return xdup (&F, F_SIZE);
 }
 
 

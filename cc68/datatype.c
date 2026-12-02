@@ -120,7 +120,7 @@ Type* TypeDup (const Type* T)
 /* Create a copy of the given type on the heap */
 {
     unsigned Len = (TypeLen (T) + 1) * sizeof (Type);
-    return memcpy (xmalloc (Len), T, Len);
+    return xdup (T, Len);
 }
 
 

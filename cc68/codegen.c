@@ -2142,12 +2142,7 @@ void g_reglong (unsigned Flags)
             NotViaX();
             if (Flags & CF_FORCECHAR) {
                 /* Conversion is from char */
-                AddCodeLine("clra");
-                if ((Flags & CF_UNSIGNED) == 0) {
-                    AddCodeLine ("asrb");
-                    AddCodeLine ("rolb");
-                    AddCodeLine ("sbca #0");
-                }
+                g_regchar(Flags);
                 AddCodeLine("staa @sreg+1");
                 AddCodeLine("staa @sreg");
                 break;   
@@ -2432,12 +2427,7 @@ void g_addlocal (unsigned flags, int offs)
 
         case CF_INT:
             offs = GenOffset(flags, offs, 1, 0);
-	    if (CPU != CPU_6800){
-                AddCodeLine ("addd $%02X,x", offs & 0xFF);
-	    }else{
-		AddCodeLine ("addb $%02X+1,x", offs & 0xFF);
-		AddCodeLine ("adca $%02X,x", offs & 0xFF);
-	    }
+            AddDViaX(offs & 0xFF);
             break;
 
         case CF_LONG:
@@ -2838,9 +2828,7 @@ void g_subeqstatic (unsigned flags, uintptr_t label, long offs,
                 StoreD(lbuf, 0);
             } else {
 		if(CPU == CPU_6800){
-		    AddCodeLine("nega");
-		    AddCodeLine("negb");
-		    AddCodeLine("sbca #0");
+		    g_neg(CF_INT);
                     AddD(lbuf,0);
 		    StoreD(lbuf,0);
 		}else{
@@ -2916,9 +2904,7 @@ void g_subeqlocal (unsigned flags, int Offs, unsigned long val)
                 break;
             }
 	    if(CPU == CPU_6800){
-		AddCodeLine("nega");
-		AddCodeLine("negb");
-		AddCodeLine("sbca #0");
+		g_neg(CF_INT);
 		AddDViaX(Offs);
 		StoreDViaX(Offs);
 	    }else{
@@ -3008,12 +2994,7 @@ void g_addaddr_local (unsigned flags attribute ((unused)), int offs)
     NotViaX();		/* For now: can improve on this due to abx */
     
     if (offs > 0 && FramePtr) {
-	if (CPU != CPU_6800){
-            AddCodeLine("addd @fp");
-	}else{
-	     AddCodeLine("addb @fp+1");
-	     AddCodeLine("adca @fp");
-	}
+        AddD("@fp", 0);
         offs += 2;
         if (offs != 0)
             AddDConst(offs);
@@ -3638,26 +3619,8 @@ void g_add (unsigned flags, unsigned long val)
                 /* Fall through */
             case CF_INT:
                 if (flags & CF_USINGX) {
-                    if (val == 1) {
-                        AddCodeLine("inx");
-                        break;
-                    }
-                    if (val == 2) {
-                        AddCodeLine("inx");
-                        AddCodeLine("inx");
-                        break;
-                    }
-                    if (val == 3) {
-                        AddCodeLine("inx");
-                        AddCodeLine("inx");
-                        AddCodeLine("inx");
-                        break;
-                    }
-                    if (val == 4) {
-                        AddCodeLine("inx");
-                        AddCodeLine("inx");
-                        AddCodeLine("inx");
-                        AddCodeLine("inx");
+                    if (val >= 1 && val <= 4) {
+                        AddByINX(val);
                         break;
                     }
                     NotViaX();
@@ -3864,8 +3827,7 @@ void g_div (unsigned flags, unsigned long val)
             unsigned v = val - 1;
             AddCodeLine ("tsta");
             AddCodeLine ("bpl %s", LocalLabelName (L));
-            AddCodeLine ("addb #<$%04x", v);
-            AddCodeLine ("adca #>$%04x", v);
+            AddDConst(v);
             g_defcodelabel (L);
         }
         g_asr (flags, p2);
@@ -4211,10 +4173,8 @@ void g_asr (unsigned flags, unsigned long val)
                 val &= 0x0F;
                 if (val >= 8) {
                     AddCodeLine ("tab");
-                    AddCodeLine ("clra");
-                    AddCodeLine ("asrb");
-                    AddCodeLine ("rolb");
-                    AddCodeLine ("sbca #0");
+                    /* Sign extend the old high byte, now in B. */
+                    g_regchar(flags);
                     val -= 8;
                 }
                 if (val > 2) {
@@ -4509,30 +4469,9 @@ void g_inc (unsigned flags, unsigned long val)
 
         case CF_INT:
             if (flags & CF_USINGX) {
-                if (val == 1) {
-                    AddCodeLine("inx");
-                    ModifyX(-1);
-                    break;
-                }
-                if (val == 2) {
-                    AddCodeLine("inx");
-                    AddCodeLine("inx");
-                    ModifyX(-2);
-                    break;
-                }
-                if (val == 3) {
-                    AddCodeLine("inx");
-                    AddCodeLine("inx");
-                    AddCodeLine("inx");
-                    ModifyX(-3);
-                    break;
-                }
-                if (val == 4) {
-                    AddCodeLine("inx");
-                    AddCodeLine("inx");
-                    AddCodeLine("inx");
-                    AddCodeLine("inx");
-                    ModifyX(-4);
+                if (val >= 1 && val <= 4) {
+                    AddByINX(val);
+                    ModifyX(-(int)val);
                     break;
                 }
                 NotViaX();

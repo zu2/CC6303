@@ -120,7 +120,7 @@ Type* TypeDup (const Type* T)
 /* Create a copy of the given type on the heap */
 {
     unsigned Len = (TypeLen (T) + 1) * sizeof (Type);
-    return memcpy (xmalloc (Len), T, Len);
+    return xdup (T, Len);
 }
 
 
@@ -220,7 +220,7 @@ Type* PointerTo (const Type* T)
 
     /* Create the return type... */
     P[0].C = T_PTR | (T[0].C & T_QUAL_ADDRSIZE);
-    memcpy (P+1, T, Size * sizeof (Type));
+    TypeCopy (P+1, T);
 
     /* ...and return it */
     return P;

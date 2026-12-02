@@ -185,9 +185,7 @@ static void DefineSym (const char* Def)
         ** terminator.
         */
         char* Q;
-        unsigned Len = strlen (Def)+1;
-        char* S = (char*) xmalloc (Len);
-        memcpy (S, Def, Len);
+        char* S = xstrdup (Def);
         Q = S + (P - Def);
         *Q++ = '\0';
 
