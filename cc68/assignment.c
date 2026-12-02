@@ -230,6 +230,10 @@ void Assignment (ExprDesc* Expr)
         /* Generate a store instruction */
         Store (Expr, 0);
 
+        /* The assignment result is the field value, without adjacent bits. */
+        g_asr (CF_INT | CF_UNSIGNED | CF_CONST, Expr->BitOffs);
+        g_and (CF_INT | CF_UNSIGNED | CF_CONST, Mask);
+
         /* Restore the expression type */
         Expr->Type = ltype;
 
