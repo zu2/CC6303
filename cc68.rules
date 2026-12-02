@@ -466,15 +466,6 @@
 	%2:
 	;invalid XDP
 
-# Stack via X
-	ldd %1
-	pshb
-	psha
-	;invalid XDP
-=
-	ldx %1
-	pshx
-
 # Stack via X when there is a further argument stacked via X which does
 # not use X (either constant or static (# or _)). We cannot do this for
 # locals as they will use ,x in the second load and a tsx is no cheaper
@@ -964,21 +955,6 @@
 	ldab %2
 	pulx
 	stab %3
-
-	ldd %1
-	pshb
-	psha
-	tsx
-	ldd %2
-	pulx
-	std %3
-=
-	ldx %1
-	pshx
-	tsx
-	ldd %2
-	pulx
-	std %3
 
 	ldd %1
 	pshb

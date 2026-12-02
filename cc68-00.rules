@@ -1723,19 +1723,6 @@ L%3
 =
 
 #
-#	Stack via X load
-#
-	ldab %1+1,x
-	ldaa %1,x
-	jsr dtox
-	ldab %2+1,x
-	ldaa %2,x
-=
-	ldx %1,x
-	ldab %2+1,x
-	ldaa %2,x
-
-#
 #	Load of TOS
 #
 	tsx
@@ -1956,19 +1943,6 @@ L%3
 	pshb
 	psha
 	tsx
-
-#
-#	One of the few cases we can easily work via X
-#
-	ldab %1+1,x
-	ldaa %1,x
-	jsr dtox
-	ldab %2,x
-	ldaa %2+1,x
-=
-	ldx %1,x
-	ldab %2,x
-	ldaa %2+1,x
 
 # Store word constants through pointers pushed by pshindvx.
 	jsr pshindvx%1
