@@ -580,7 +580,12 @@ static unsigned CopyAnonStructFields (const Declaration* Decl, int Offs)
         /* Enter a copy of this symbol adjusting the offset. We will just
         ** reuse the type string here.
         */
-        AddLocalSym (Entry->Name, Entry->Type, SC_STRUCTFIELD, Offs + Entry->V.Offs);
+        if (SymIsBitField (Entry)) {
+            AddBitField (Entry->Name, Entry->Type, Offs + Entry->V.B.Offs,
+                         Entry->V.B.BitOffs, Entry->V.B.BitWidth, 1);
+        } else {
+            AddLocalSym (Entry->Name, Entry->Type, SC_STRUCTFIELD, Offs + Entry->V.Offs);
+        }
 
         /* Currently, there can not be any attributes, but if there will be
         ** some in the future, we want to know this.
@@ -675,7 +680,8 @@ static SymEntry* ParseUnionDecl (const char* Name)
 
             /* Add a field entry to the table. */
             if (FieldWidth > 0) {
-                AddBitField (Decl.Ident, 0, 0, FieldWidth);
+                AddBitField (Decl.Ident, Decl.Type, 0, 0, FieldWidth,
+                             (Spec.Flags & DS_EXPLICIT_SIGNEDNESS) != 0);
             } else {
                 AddLocalSym (Decl.Ident, Decl.Type, SC_STRUCTFIELD, 0);
             }
@@ -771,7 +777,7 @@ static SymEntry* ParseStructDecl (const char* Name)
                     /* Add an anonymous bit-field that aligns to the next
                     ** storage unit.
                     */
-                    AddBitField (Ident, StructSize, BitOffs, INT_BITS - BitOffs);
+                    AddBitField (Ident, type_uint, StructSize, BitOffs, INT_BITS - BitOffs, 1);
 
                     /* No bits left */
                     StructSize += SIZEOF_INT;
@@ -830,7 +836,8 @@ static SymEntry* ParseStructDecl (const char* Name)
                 ** in expressions.
                 */
                 unsigned Offs = StructSize + (BitOffs / CHAR_BITS);
-                AddBitField (Decl.Ident, Offs, BitOffs % CHAR_BITS, FieldWidth);
+                AddBitField (Decl.Ident, Decl.Type, Offs, BitOffs % CHAR_BITS, FieldWidth,
+                             (Spec.Flags & DS_EXPLICIT_SIGNEDNESS) != 0);
                 BitOffs += FieldWidth;
                 CHECK (BitOffs <= (int) INT_BITS);
                 if (BitOffs == INT_BITS) {
@@ -941,6 +948,7 @@ static void ParseTypeSpec (DeclSpec* D, long Default, TypeCode Qualifiers)
             break;
 
        case TOK_SIGNED:
+            D->Flags |= DS_EXPLICIT_SIGNEDNESS;
             NextToken ();
             switch (CurTok.Tok) {
 
@@ -976,6 +984,7 @@ static void ParseTypeSpec (DeclSpec* D, long Default, TypeCode Qualifiers)
             break;
 
         case TOK_UNSIGNED:
+            D->Flags |= DS_EXPLICIT_SIGNEDNESS;
             NextToken ();
             switch (CurTok.Tok) {
 
@@ -1094,6 +1103,9 @@ static void ParseTypeSpec (DeclSpec* D, long Default, TypeCode Qualifiers)
                 /* It's a typedef */
                 NextToken ();
                 TypeCopy (D->Type, Entry->Type);
+                if (Entry->Flags & SC_EXPLICIT_SIGNEDNESS) {
+                    D->Flags |= DS_EXPLICIT_SIGNEDNESS;
+                }
                 break;
             }
             /* FALL THROUGH */
@@ -1571,6 +1583,10 @@ void ParseDecl (const DeclSpec* Spec, Declaration* D, declmode_t Mode)
 
     /* Use the storage class from the declspec */
     D->StorageClass = Spec->StorageClass;
+    if ((D->StorageClass & SC_TYPEMASK) == SC_TYPEDEF &&
+        (Spec->Flags & DS_EXPLICIT_SIGNEDNESS)) {
+        D->StorageClass |= SC_EXPLICIT_SIGNEDNESS;
+    }
 
     /* Do several fixes on qualifiers */
     FixQualifiers (D->Type);
@@ -1793,13 +1809,14 @@ static void OutputBitFieldData (StructInitData* SI)
     /* Ignore if we have no data */
     if (SI->ValBits > 0) {
 
-        /* Output the data */
-        g_defdata (CF_INT | CF_UNSIGNED | CF_CONST, SI->BitVal, 0);
-
-        /* Clear the data from SI and account for the size */
+        unsigned Bytes = (SI->ValBits + CHAR_BITS - 1) / CHAR_BITS;
+        while (Bytes--) {
+            g_defdata (CF_CHAR | CF_UNSIGNED | CF_CONST, SI->BitVal & 0xFFU, 0);
+            SI->BitVal >>= CHAR_BITS;
+            ++SI->Offs;
+        }
         SI->BitVal  = 0;
         SI->ValBits = 0;
-        SI->Offs   += SIZEOF_INT;
     }
 }
 
@@ -2008,6 +2025,12 @@ static unsigned ParseStructInit (Type* T, int AllowFlexibleMembers)
             return SI.Offs;
         }
 
+        /* An anonymous struct may end with a partially filled byte. */
+        if (SI.ValBits > 0 &&
+            Entry->V.Offs >= SI.Offs + (SI.ValBits + CHAR_BITS - 1) / CHAR_BITS) {
+            OutputBitFieldData (&SI);
+        }
+
         /* Parse initialization of one field. Bit-fields need a special
         ** handling.
         */
@@ -2039,16 +2062,17 @@ static unsigned ParseStructInit (Type* T, int AllowFlexibleMembers)
                 /* Read the data, check for a constant integer, do a range
                 ** check.
                 */
-                ParseScalarInitInternal (type_uint, &ED);
+                ParseScalarInitInternal (Entry->Type, &ED);
                 if (!ED_IsConstAbsInt (&ED)) {
                     Error ("Constant initializer expected");
                     ED_MakeConstAbsInt (&ED, 1);
                 }
-                if (ED.IVal > (long) Mask) {
+                if (IsSignUnsigned (Entry->Type) ? ED.IVal > (long) Mask :
+                    (ED.IVal < -(1L << (Entry->V.B.BitWidth - 1)) ||
+                     ED.IVal >= (1L << (Entry->V.B.BitWidth - 1)))) {
                     Warning ("Truncating value in bit-field initializer");
-                    ED.IVal &= (long) Mask;
                 }
-                Val = (unsigned) ED.IVal;
+                Val = (unsigned) ED.IVal & Mask;
             }
 
             /* Add the value to the currently stored bit-field value */

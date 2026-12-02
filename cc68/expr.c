@@ -240,10 +240,14 @@ static Type* promoteint (Type* lhst, Type* rhst)
 
 
 
-static unsigned ArithmeticTypeOf (const Type* T)
-/* A _Bool loaded for arithmetic is already zero-extended. */
+static Type* ArithmeticType (const ExprDesc* Expr)
+/* A narrow bit-field, like _Bool, is representable in int. */
 {
-    return IsTypeBool (T) ? CF_INT : TypeOf (T);
+    if (IsTypeBool (Expr->Type) ||
+        (ED_IsBitField (Expr) && Expr->BitWidth < INT_BITS)) {
+        return type_int;
+    }
+    return Expr->Type;
 }
 
 
@@ -262,11 +266,11 @@ static unsigned typeadjust (ExprDesc* lhs, ExprDesc* rhs, int NoPush)
     unsigned flags;
 
     /* Get the type strings */
-    Type* lhst = lhs->Type;
-    Type* rhst = rhs->Type;
+    Type* lhst = ArithmeticType (lhs);
+    Type* rhst = ArithmeticType (rhs);
 
     /* Generate type adjustment code if needed */
-    ltype = ArithmeticTypeOf (lhst);
+    ltype = TypeOf (lhst);
     if (ED_IsLocAbs (lhs)) {
         ltype |= CF_CONST;
     }
@@ -274,7 +278,7 @@ static unsigned typeadjust (ExprDesc* lhs, ExprDesc* rhs, int NoPush)
         /* Value is in primary register*/
         ltype |= CF_REG;
     }
-    rtype = ArithmeticTypeOf (rhst);
+    rtype = TypeOf (rhst);
     if (ED_IsLocAbs (rhs)) {
         rtype |= CF_CONST;
     }
@@ -1240,7 +1244,9 @@ static void StructRef (ExprDesc* Expr)
 
         /* Get the size of the type */
         unsigned Size = SizeOf (Expr->Type);
-        unsigned FieldSize = SizeOf (Field->Type);
+        unsigned FieldSize = SymIsBitField (Field) ?
+            (Field->V.B.BitOffs + Field->V.B.BitWidth + CHAR_BITS - 1) / CHAR_BITS :
+            SizeOf (Field->Type);
 
         /* Safety check */
         CHECK (Field->V.Offs + FieldSize <= Size);
@@ -1262,15 +1268,15 @@ static void StructRef (ExprDesc* Expr)
         */
         BitOffs = (Size - Field->V.Offs - FieldSize) * CHAR_BITS;
         if (SymIsBitField (Field)) {
-            BitOffs += Field->V.B.BitOffs;
+            ExprDesc Value = *Expr;
             g_asr (Flags | CF_CONST, BitOffs);
-            /* Mask the value. This is unnecessary if the shift executed above
-            ** moved only zeroes into the value.
-            */
-            if (BitOffs + Field->V.B.BitWidth != Size * CHAR_BITS) {
-                g_and (CF_INT | CF_UNSIGNED | CF_CONST,
-                       (0x0001U << Field->V.B.BitWidth) - 1U);
+            if (FieldSize == SIZEOF_CHAR) {
+                g_typecast (CF_INT, CF_CHAR | CF_UNSIGNED | CF_FORCECHAR);
             }
+            Value.Type = FinalType;
+            Value.Flags = E_LOC_PRIMARY | E_RTYPE_LVAL;
+            ED_MakeBitField (&Value, Field->V.B.BitOffs, Field->V.B.BitWidth);
+            LoadExpr (CF_NONE, &Value);
         } else {
             g_asr (Flags | CF_CONST, BitOffs);
             /* The shift leaves the bytes in front of the field in the primary
@@ -1281,15 +1287,16 @@ static void StructRef (ExprDesc* Expr)
             }
         }
 
-        /* Use the new type */
-        Expr->Type = FinalType;
+        /* A bit-field value returned in registers also undergoes promotion. */
+        Expr->Type = SymIsBitField (Field) && Field->V.B.BitWidth < INT_BITS ?
+                     type_int : FinalType;
 
     } else {
 
         /* Set the struct field offset */
         Expr->IVal += Field->V.Offs;
 
-        /* Use the new type */
+        /* Use the declared type while this is still an lvalue. */
         Expr->Type = FinalType;
 
         /* An struct member is actually a variable. So the rules for variables
@@ -1383,6 +1390,39 @@ void Store (ExprDesc* Expr, const Type* StoreType)
 */
 {
     unsigned Flags;
+
+    if (ED_IsBitField (Expr)) {
+        ExprDesc Storage = *Expr;
+        unsigned Mask = (1U << Expr->BitWidth) - 1U;
+        unsigned F = CF_INT | CF_UNSIGNED | CF_CONST;
+        int Address = StackPtr;
+        int Word = Expr->BitOffs + Expr->BitWidth > CHAR_BITS;
+
+        Storage.Flags &= ~(E_BITFIELD | E_NEED_TEST | E_CC_SET);
+        Storage.Type = Word ? type_uint : type_uchar;
+        g_and (F, Mask);
+        g_asl (F, Expr->BitOffs);
+        g_push (CF_INT, 0);
+        if (ED_IsLocExpr (Expr)) {
+            /* PushAddr saved the destination before the rhs was evaluated. */
+            g_getlocal (CF_PTR, Address);
+        }
+        LoadExpr (CF_NONE, &Storage);
+        if (Word) {
+            g_swapbytes ();
+        }
+        g_and (F, ~(Mask << Expr->BitOffs));
+        g_or (CF_INT, 0);
+        if (Word) {
+            g_swapbytes ();
+        }
+        Store (&Storage, 0);
+        Storage = *Expr;
+        Storage.Flags = E_LOC_PRIMARY | E_RTYPE_LVAL | E_BITFIELD;
+        LoadExpr (CF_NONE, &Storage);
+        ED_MarkAsUntested (Expr);
+        return;
+    }
 
     /* If StoreType was not given, use Expr->Type instead */
     if (StoreType == 0) {
@@ -1554,6 +1594,27 @@ static void IncDecBool (ExprDesc* Expr, int Increment, int Post)
 
 
 
+static void IncDecBitField (ExprDesc* Expr, int Increment, int Post)
+{
+    PushAddr (Expr);
+    LoadExpr (CF_NONE, Expr);
+    if (Post) {
+        g_save (CF_INT);
+    }
+    if (Increment) {
+        g_inc (CF_INT | CF_CONST, 1);
+    } else {
+        g_dec (CF_INT | CF_CONST, 1);
+    }
+    Store (Expr, 0);
+    if (Post) {
+        g_restore (CF_INT);
+    }
+    Expr->Type = ArithmeticType (Expr);
+    ED_MakeRValExpr (Expr);
+}
+
+
 static void PreInc (ExprDesc* Expr)
 /* Handle the preincrement operators */
 {
@@ -1573,6 +1634,11 @@ static void PreInc (ExprDesc* Expr)
     /* We cannot modify const values */
     if (IsQualConst (Expr->Type)) {
         Error ("Increment of read-only variable");
+    }
+
+    if (ED_IsBitField (Expr)) {
+        IncDecBitField (Expr, 1, 0);
+        return;
     }
 
     if (IsTypeBool (Expr->Type)) {
@@ -1654,6 +1720,11 @@ static void PreDec (ExprDesc* Expr)
     /* We cannot modify const values */
     if (IsQualConst (Expr->Type)) {
         Error ("Decrement of read-only variable");
+    }
+
+    if (ED_IsBitField (Expr)) {
+        IncDecBitField (Expr, 0, 0);
+        return;
     }
 
     if (IsTypeBool (Expr->Type)) {
@@ -1751,6 +1822,11 @@ static void PostInc (ExprDesc* Expr)
         Error ("Increment of read-only variable");
     }
 
+    if (ED_IsBitField (Expr)) {
+        IncDecBitField (Expr, 1, 1);
+        return;
+    }
+
     if (IsTypeBool (Expr->Type)) {
         IncDecBool (Expr, 1, 1);
         return;
@@ -1825,6 +1901,11 @@ static void PostDec (ExprDesc* Expr)
     /* We cannot modify const values */
     if (IsQualConst (Expr->Type)) {
         Error ("Decrement of read-only variable");
+    }
+
+    if (ED_IsBitField (Expr)) {
+        IncDecBitField (Expr, 0, 1);
+        return;
     }
 
     if (IsTypeBool (Expr->Type)) {
@@ -1904,7 +1985,7 @@ static void UnaryOp (ExprDesc* Expr)
     /* Check for a constant expression */
     if (ED_IsConstAbs (Expr)) {
         unsigned long Value = Expr->IVal;
-        Expr->Type = IntPromotion (Expr->Type);
+        Expr->Type = IntPromotion (ArithmeticType (Expr));
         if (Tok == TOK_MINUS) {
             Value = 0UL - Value;
         } else if (Tok == TOK_COMP) {
@@ -1915,7 +1996,7 @@ static void UnaryOp (ExprDesc* Expr)
         /* Value is not constant */
         LoadExpr (CF_NONE, Expr);
 
-	Expr->Type = IntPromotion (Expr->Type);
+	Expr->Type = IntPromotion (ArithmeticType (Expr));
 	TypeConversion (Expr, Expr->Type);
 
         /* Get the type of the expression */
@@ -2123,7 +2204,7 @@ static void hie_internal (const GenDesc* Ops,   /* List of generators */
 
         /* Get the lhs on stack */
         GetCodePos (&Mark1);
-        ltype = ArithmeticTypeOf (Expr->Type);
+        ltype = TypeOf (ArithmeticType (Expr));
         lconst = ED_IsConstAbs (Expr);
         if (lconst) {
             /* Constant value */
@@ -2165,7 +2246,7 @@ static void hie_internal (const GenDesc* Ops,   /* List of generators */
             /* Both operands are constant, remove the generated code */
             RemoveCode (&Mark1);
 
-            Expr->Type = promoteint (Expr->Type, Expr2.Type);
+            Expr->Type = promoteint (ArithmeticType (Expr), ArithmeticType (&Expr2));
             if (PPSkipEval) {
                 Expr->IVal = 0;
                 continue;
@@ -2217,7 +2298,7 @@ static void hie_internal (const GenDesc* Ops,   /* List of generators */
             ** operation because this allows for better code.
             */
             unsigned rtype = ltype | CF_CONST;
-            ltype = ArithmeticTypeOf (Expr2.Type); /* Expr2 is now left */
+            ltype = TypeOf (ArithmeticType (&Expr2)); /* Expr2 is now left */
             type = CF_CONST;
             if ((Gen->Flags & GEN_NOPUSH) == 0) {
                 g_push (ltype, 0);
@@ -2227,7 +2308,7 @@ static void hie_internal (const GenDesc* Ops,   /* List of generators */
 
             /* Determine the type of the operation result. */
             type |= g_typeadjust (ltype, rtype);
-            Expr->Type = promoteint (Expr->Type, Expr2.Type);
+            Expr->Type = promoteint (ArithmeticType (Expr), ArithmeticType (&Expr2));
 
             /* Generate code */
             Gen->Func (type, Expr->IVal);
@@ -2241,7 +2322,7 @@ static void hie_internal (const GenDesc* Ops,   /* List of generators */
             ** expects the lhs in the primary, remove the push of the primary
             ** now.
             */
-            unsigned rtype = ArithmeticTypeOf (Expr2.Type);
+            unsigned rtype = TypeOf (ArithmeticType (&Expr2));
             type = 0;
             if (rconst) {
                 /* Second value is constant - check for div */
@@ -2260,7 +2341,7 @@ static void hie_internal (const GenDesc* Ops,   /* List of generators */
 
             /* Determine the type of the operation result. */
             type |= g_typeadjust (ltype, rtype);
-            Expr->Type = promoteint (Expr->Type, Expr2.Type);
+            Expr->Type = promoteint (ArithmeticType (Expr), ArithmeticType (&Expr2));
 
             /* Generate code */
             Gen->Func (type, Expr2.IVal);
@@ -2307,7 +2388,7 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
 
         /* Get the lhs on stack */
         GetCodePos (&Mark1);
-        ltype = ArithmeticTypeOf (Expr->Type);
+        ltype = TypeOf (ArithmeticType (Expr));
         if (ED_IsConstAbs (Expr)) {
             /* Constant value */
             GetCodePos (&Mark2);
@@ -2393,7 +2474,7 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
             RemoveCode (&Mark1);
 
             if (BothInt && !Preprocessing) {
-                Type* CommonType = promoteint (Expr->Type, Expr2.Type);
+                Type* CommonType = promoteint (ArithmeticType (Expr), ArithmeticType (&Expr2));
                 Left = IntConstValue (Left, CommonType);
                 Right = IntConstValue (Right, CommonType);
                 Signed = IsSignSigned (CommonType);
@@ -2433,8 +2514,8 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
         } else {
 
             /* Determine the signedness of the operands */
-            int LeftSigned  = IsSignSigned (Expr->Type);
-            int RightSigned = IsSignSigned (Expr2.Type);
+            int LeftSigned  = IsSignSigned (ArithmeticType (Expr));
+            int RightSigned = IsSignSigned (ArithmeticType (&Expr2));
 
             /* If the right hand side is constant, and the generator function
             ** expects the lhs in the primary, remove the push of the primary
@@ -2560,13 +2641,13 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
                     flags |= CF_UNSIGNED;
                 }
             } else {
-                unsigned rtype = ArithmeticTypeOf (Expr2.Type) | (flags & CF_CONST);
+                unsigned rtype = TypeOf (ArithmeticType (&Expr2)) | (flags & CF_CONST);
                 flags |= g_typeadjust (ltype, rtype);
             }
 
             if (rconst && (flags & CF_UNSIGNED) &&
                 IsClassInt (Expr->Type) && IsClassInt (Expr2.Type)) {
-                Type* CommonType = promoteint (Expr->Type, Expr2.Type);
+                Type* CommonType = promoteint (ArithmeticType (Expr), ArithmeticType (&Expr2));
                 Expr2.IVal = IntConstValue (Expr2.IVal, CommonType);
             }
 
@@ -3435,6 +3516,7 @@ static void hieQuest (ExprDesc* Expr)
         if (!IsTypeVoid (Expr2.Type)) {
             /* Load it into the primary */
             LoadExpr (CF_NONE, &Expr2);
+            Expr2.Type = ArithmeticType (&Expr2);
             ED_MakeRValExpr (&Expr2);
             Expr2.Type = PtrConversion (Expr2.Type);
         }
@@ -3468,6 +3550,7 @@ static void hieQuest (ExprDesc* Expr)
         if (!IsTypeVoid (Expr3.Type)) {
             /* Load it into the primary */
             LoadExpr (CF_NONE, &Expr3);
+            Expr3.Type = ArithmeticType (&Expr3);
             ED_MakeRValExpr (&Expr3);
             Expr3.Type = PtrConversion (Expr3.Type);
         }
@@ -3580,7 +3663,7 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
     NextToken ();
 
     /* Determine the type of the lhs */
-    flags = ArithmeticTypeOf (Expr->Type);
+    flags = TypeOf (ArithmeticType (Expr));
     MustScale = (Gen->Func == g_add || Gen->Func == g_sub) && IsTypePtr (Expr->Type);
 
     /* Get the lhs address on stack (if needed) */
@@ -3608,7 +3691,7 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
         /* Do the operation on the promoted values before converting back. */
         LoadExpr (CF_NONE, &Expr2);
         if (Gen->Func != g_asl && Gen->Func != g_asr) {
-            flags = g_typeadjust (flags, ArithmeticTypeOf (Expr2.Type));
+            flags = g_typeadjust (flags, TypeOf (ArithmeticType (&Expr2)));
         }
         Gen->Func (flags, 0);
         g_bool (flags);
@@ -3638,7 +3721,7 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
             g_dec (flags | CF_CONST, Expr2.IVal);
         } else if ((Gen->Func == g_div || Gen->Func == g_mod) &&
                    IsClassInt (Expr->Type) && IsClassInt (Expr2.Type)) {
-            Type* CommonType = promoteint (Expr->Type, Expr2.Type);
+            Type* CommonType = promoteint (ArithmeticType (Expr), ArithmeticType (&Expr2));
             unsigned CommonFlags = TypeOf (CommonType);
             long Val = IntConstValue (Expr2.IVal, CommonType);
 
@@ -3680,13 +3763,16 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
 		}
 		Gen->Func (f, 0);
 	}else{
-		Gen->Func (g_typeadjust (flags, TypeOf (Expr2.Type)), 0);
+		Gen->Func (g_typeadjust (flags, TypeOf (ArithmeticType (&Expr2))), 0);
 	}
     }
     if (IsTypeChar (Expr->Type)) {
         g_typecast (flags, CF_INT);
     }
     Store (Expr, 0);
+    if (ED_IsBitField (Expr)) {
+        Expr->Type = ArithmeticType (Expr);
+    }
     ED_MakeRValExpr (Expr);
 }
 
@@ -3702,7 +3788,7 @@ static void addsubeq (const GenDesc* Gen, ExprDesc *Expr, const char* Op)
 
 
     /* We're currently only able to handle some adressing modes */
-    if (IsTypeBool (Expr->Type) ||
+    if (IsTypeBool (Expr->Type) || ED_IsBitField (Expr) ||
         ED_GetLoc (Expr) == E_LOC_EXPR || ED_GetLoc (Expr) == E_LOC_PRIMARY) {
         /* Use generic routine */
         opeq (Gen, Expr, Op);

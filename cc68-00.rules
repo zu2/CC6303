@@ -1,3 +1,27 @@
+# Field extraction invalidates X; discard its result only when D/P are dead too.
+# Fixed shift helpers change only A/B and condition codes.
+	%"(clra|clrb|asla|aslb|asra|asrb|lsla|lslb|lsra|lsrb|rola|rolb|rora|rorb|tab|tba|asld|lsrd)"1
+	;invalid XDP
+=
+	;invalid XDP
+
+	%"(and[ab]|lda[ab]|sbca|ldd)"1 #%2
+	;invalid XDP
+=
+	;invalid XDP
+
+	jsr %"((asrax|shrax)([2-9]|1[0-5])|shlax([2-7]|9|1[0-5]))"1
+	;invalid XDP
+=
+	;invalid XDP
+
+	pshb
+	tab
+	pula
+	;invalid XDP
+=
+	;invalid XDP
+
 #	This is fairly ineffective, we need a proper optimizer that can do
 #	things like live value and constant tracking to make a real dent
 #	in the 6800 output

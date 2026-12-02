@@ -3380,6 +3380,15 @@ void g_push3 (int ByAddress)
 
 
 
+void g_swapbytes (void)
+{
+    NotViaX();
+    AddCodeLine("pshb");
+    AddCodeLine("tab");
+    AddCodeLine("pula");
+}
+
+
 void g_swap (unsigned flags)
 /* Swap the primary register and the top of the stack. flags give the type
 ** of *both* values (must have same size).

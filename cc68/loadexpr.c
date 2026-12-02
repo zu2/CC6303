@@ -222,14 +222,17 @@ void LoadExpr (unsigned Flags, struct ExprDesc* Expr)
         ** throw away the high byte anyway and may therefore load just the
         ** low byte.
         */
+        unsigned FieldTest = ED_IsBitField (Expr) &&
+                             ((Flags & CF_TEST) || ED_NeedsTest (Expr));
         if (ED_IsBitField (Expr)) {
+            Flags &= ~(CF_TYPEMASK | CF_FORCECHAR | CF_TEST);
             Flags |= (Expr->BitOffs + Expr->BitWidth <= CHAR_BITS)? CF_CHAR : CF_INT;
             Flags |= CF_UNSIGNED;
         } else {
             Flags |= TypeOf (Expr->Type);
-        }
-        if (ED_NeedsTest (Expr)) {
-            Flags |= CF_TEST;
+            if (ED_NeedsTest (Expr)) {
+                Flags |= CF_TEST;
+            }
         }
 
         switch (ED_GetLoc (Expr)) {
@@ -291,12 +294,22 @@ void LoadExpr (unsigned Flags, struct ExprDesc* Expr)
         */
         if (ED_IsBitField (Expr)) {
             unsigned F = CF_INT | CF_UNSIGNED | CF_CONST | (Flags & CF_TEST);
+            if (Expr->BitOffs + Expr->BitWidth > CHAR_BITS) {
+                g_swapbytes ();
+            }
             /* Shift right by the bit offset */
             g_asr (F, Expr->BitOffs);
             /* And by the width if the field doesn't end on an int boundary */
             if (Expr->BitOffs + Expr->BitWidth != CHAR_BITS &&
                 Expr->BitOffs + Expr->BitWidth != INT_BITS) {
                 g_and (F, (0x0001U << Expr->BitWidth) - 1U);
+            }
+            if (!IsSignUnsigned (Expr->Type)) {
+                g_asl (CF_INT | CF_CONST, INT_BITS - Expr->BitWidth);
+                g_asr (CF_INT | CF_CONST, INT_BITS - Expr->BitWidth);
+            }
+            if (FieldTest) {
+                g_test (CF_INT | CF_UNSIGNED);
             }
         }
 

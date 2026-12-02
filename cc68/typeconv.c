@@ -111,6 +111,12 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType)
         goto ExitPoint;
     }
 
+    /* Extract with the declared field type before a cast changes signedness. */
+    if (ED_IsBitField (Expr)) {
+        LoadExpr (CF_NONE, Expr);
+        ED_MakeRValExpr (Expr);
+    }
+
     if (IsTypeBool (NewType) && !IsTypeBool (OldType)) {
         if (IsClassFloat (OldType) && ED_IsConstAbs (Expr)) {
             ED_MakeConstAbsInt (Expr, FP_D_ToFloat (Expr->FVal) != 0.0);
