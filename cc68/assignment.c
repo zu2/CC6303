@@ -109,6 +109,7 @@ void Assignment (ExprDesc* Expr)
         } else {
             LoadAddr (Expr);
             g_push (CF_PTR | CF_UNSIGNED, 0);
+            g_statement();
         }
 
         /* Get the expression on the right of the '=' into the primary */
@@ -128,6 +129,7 @@ void Assignment (ExprDesc* Expr)
         } else if (ED_IsLVal (&Expr2) || ED_IsIndirectRVal (&Expr2)) {
             LoadAddr (&Expr2);
             g_push (CF_PTR | CF_UNSIGNED, 0);
+            g_statement();
             g_push (CF_INT | CF_UNSIGNED | CF_CONST, CheckedSizeOf (ltype));
             g_call (CF_FIXARGC, Func_memcpy, 6);
             /* On 6800, memcpy drops its arguments. */

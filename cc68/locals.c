@@ -281,6 +281,7 @@ static void ParseAutoDecl (Declaration* Decl)
                 }
                 /* Push the value */
                 g_push (Flags | TypeOf (Sym->Type), Expr.IVal);
+                g_statement();
 
             }
 

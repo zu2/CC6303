@@ -619,32 +619,38 @@
 	;invalid DP
 	jsr _%2
 
-# Stack via X because we can see a non X dependent X load following
+# D is unused, and the following non-indexed load replaces X.
 	ldd %1
 	pshb
 	psha
+	;invalid DP
 	ldx @%2
 =
 	ldx %1
 	pshx
+	;invalid DP
 	ldx @%2
 
 	ldd %1
 	pshb
 	psha
+	;invalid DP
 	ldx _%2
 =
 	ldx %1
 	pshx
+	;invalid DP
 	ldx _%2
 
 	ldd %1
 	pshb
 	psha
+	;invalid DP
 	ldx #%2
 =
 	ldx %1
 	pshx
+	;invalid DP
 	ldx #%2
 
 

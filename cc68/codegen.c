@@ -3332,6 +3332,8 @@ void g_push (unsigned flags, unsigned long val)
                     AddCodeLine ("pshb");
                     AddCodeLine ("psha");
                 } else {
+                    /* The low word is stacked; the 6800 path also replaces D. */
+                    g_statement();
                     AddCodeLine ("ldx @sreg");
                     AddCodeLine ("pshx");
                 }
