@@ -382,6 +382,8 @@ static unsigned FunctionParamList (FuncDesc* Func)
     unsigned  FrameSize   = 0;  /* Size of parameter frame */
     int       Ellipsis    = 0;  /* Function is variadic */
 
+    F_CheckParamList (Func);
+
     /* Parse the actual parameter list */
 
     /* It would be nice to reverse the order of arguments but to do that

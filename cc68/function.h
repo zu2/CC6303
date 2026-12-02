@@ -87,6 +87,11 @@ extern Function* CurrentFunc;
 
 
 
+void F_CheckParamList (FuncDesc* D);
+/* Assign parameter sizes when a function is defined or called. */
+
+
+
 const char* F_GetFuncName (const Function* F);
 /* Return the name of the current function */
 

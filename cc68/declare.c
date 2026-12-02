@@ -1351,7 +1351,6 @@ static void ParseAnsiParamList (FuncDesc* F)
 static FuncDesc* ParseFuncDecl (void)
 /* Parse the argument list of a function. */
 {
-    unsigned Offs;
     SymEntry* Sym;
 
     /* Create a new function descriptor */
@@ -1396,21 +1395,10 @@ static FuncDesc* ParseFuncDecl (void)
     */
     F->LastParam = GetSymTab()->SymTail;
 
-    /* Assign offsets. If the function has a variable parameter list,
-    ** there's one additional byte (the arg size).
+    /* Prototypes may have incomplete parameter types. Assign their sizes
+    ** when the function is defined or called.
     */
-    Offs = 2;		/* Because of the return */
-    Sym = F->LastParam;
-    while (Sym) {
-        unsigned Size = CheckedSizeOf (Sym->Type);
-        if (IsClassStruct (Sym->Type) && Size > SIZEOF_LONG) {
-            Error ("Passing struct or union of size %u by value is unsupported", Size);
-        }
-        Sym->V.Offs = Offs;
-        Offs += Size;
-        F->ParamSize += Size;
-        Sym = Sym->PrevSym;
-    }
+    F->Flags |= FD_INCOMPLETE_PARAM;
 
     /* Leave the lexical level remembering the symbol tables */
     RememberFunctionLevel (F);

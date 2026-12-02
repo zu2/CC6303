@@ -114,6 +114,34 @@ static void FreeFunction (Function* F)
 
 
 
+void F_CheckParamList (FuncDesc* D)
+/* Assign parameter sizes when a function is defined or called. */
+{
+    unsigned Offs;
+    SymEntry* Sym;
+
+    if ((D->Flags & FD_INCOMPLETE_PARAM) == 0) {
+        return;
+    }
+
+    Offs = 2;		/* Because of the return */
+    Sym = D->LastParam;
+    while (Sym) {
+        unsigned Size = CheckedSizeOf (Sym->Type);
+        if (IsClassStruct (Sym->Type) && Size > SIZEOF_LONG) {
+            Error ("Passing struct or union of size %u by value is unsupported", Size);
+        }
+        Sym->V.Offs = Offs;
+        Offs += Size;
+        D->ParamSize += Size;
+        Sym = Sym->PrevSym;
+    }
+
+    D->Flags &= ~FD_INCOMPLETE_PARAM;
+}
+
+
+
 const char* F_GetFuncName (const Function* F)
 /* Return the name of the current function */
 {
@@ -383,6 +411,8 @@ void NewFunc (SymEntry* Func)
 
     /* Reenter the lexical level */
     ReenterFunctionLevel (D);
+
+    F_CheckParamList (D);
 
     /* Check if the function header contains unnamed parameters. These are
     ** only allowed in cc65 mode.
