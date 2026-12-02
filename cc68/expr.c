@@ -2134,7 +2134,12 @@ void hie10 (ExprDesc* Expr)
                     ReleaseLiteral (Expr->LVal);
                 }
                 /* Calculate the size */
-                Size = CheckedSizeOf (Expr->Type);
+                if (ED_IsBitField (Expr)) {
+                    Error ("Cannot apply 'sizeof' to bit-field");
+                    Size = 0;
+                } else {
+                    Size = CheckedSizeOf (Expr->Type);
+                }
                 /* Remove any generated code */
                 RemoveCode (&Mark);
             }
@@ -3998,6 +4003,11 @@ void hie0 (ExprDesc *Expr)
         }
         NextToken ();
         hie1 (Expr);
+        if (ED_IsBitField (Expr)) {
+            /* A comma expression yields a value, not a bit-field reference. */
+            LoadExpr (CF_NONE, Expr);
+            ED_MakeRValExpr (Expr);
+        }
     }
 }
 
