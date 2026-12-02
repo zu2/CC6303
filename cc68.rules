@@ -664,30 +664,7 @@
 	std %1
 	ldd %3
 
-# Optimize a few pull sequences where we can see X is not live
-	pula
-	pulb
-L%1:
-	tsx
-=
-	pulx
-L%1:
-	tsx
-
-	pula
-	pulb
-	tsx
-=
-	pulx
-	tsx
-
-	pula
-	pulb
-	pulx
-=
-	pulx
-	pulx
-
+# Discard the stacked word only when AB and X are unused.
 	pula
 	pulb
 	;invalid XDP
@@ -1012,20 +989,35 @@ L%1:
 	pshx
 	jsr _%2
 
-# Post inc/dec cleanup for unused values
+# Discard unused results of postfix updates. Keep the unused comments.
+	xgdx ; XtoD
+	;invalid XDP
+=
+	;invalid XDP
+
 	dex
 	stx @tmp
 	ldd @tmp
 	;invalid XDP
 =
-	;dropped postdec
+	;invalid XDP
 
 	inx
 	stx @tmp
 	ldd @tmp
 	;invalid XDP
 =
-	;dropped postinc
+	;invalid XDP
+
+	dex
+	;invalid XDP
+=
+	;invalid XDP
+
+	inx
+	;invalid XDP
+=
+	;invalid XDP
 
 # Clean up  foo = 0 intialization statements for stack variables
 	clrb
@@ -1066,3 +1058,74 @@ L%1:
 	ldab %1
 	pulx
 	stab %2
+
+# AB and condition codes are unused after these expression results.
+	addd #%1
+	;invalid DP
+=
+	;invalid DP
+
+	subd #%1
+	;invalid DP
+=
+	;invalid DP
+
+	addd @one
+	;invalid DP
+=
+	;invalid DP
+
+	subd @one
+	;invalid DP
+=
+	;invalid DP
+
+	incb
+	;invalid DP
+=
+	;invalid DP
+
+	decb
+	;invalid DP
+=
+	;invalid DP
+
+	ldd @tmp1
+	;invalid DP
+=
+	;invalid DP
+
+	addd #%1
+	;invalid XDP
+=
+	;invalid XDP
+
+	subd #%1
+	;invalid XDP
+=
+	;invalid XDP
+
+	addd @one
+	;invalid XDP
+=
+	;invalid XDP
+
+	subd @one
+	;invalid XDP
+=
+	;invalid XDP
+
+	incb
+	;invalid XDP
+=
+	;invalid XDP
+
+	decb
+	;invalid XDP
+=
+	;invalid XDP
+
+	ldd @tmp1
+	;invalid XDP
+=
+	;invalid XDP
