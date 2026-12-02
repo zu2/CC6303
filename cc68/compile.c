@@ -246,11 +246,8 @@ static void Parse (void)
                         /* We cannot declare variables of type void */
                         Error ("Illegal type for variable '%s'", Decl.Ident);
                         Entry->Flags &= ~(SC_STORAGE | SC_DEF);
-                    } else if (Size == 0) {
-                        /* Size is unknown. Is it an array? */
-                        if (!IsTypeArray (Decl.Type)) {
-                            Error ("Variable '%s' has unknown size", Decl.Ident);
-                        }
+                    } else if (Size == 0 && (Entry->Flags & SC_EXTERN) == 0) {
+                        Error ("Variable '%s' has unknown size", Decl.Ident);
                         Entry->Flags &= ~(SC_STORAGE | SC_DEF);
                     } else {
                         /* A global (including static) uninitialized variable is
@@ -446,6 +443,20 @@ void FinishCompile (void)
             RunOpt (Entry->V.F.Seg->Code);
         } else if ((Entry->Flags & (SC_STORAGE | SC_DEF | SC_STATIC)) == (SC_STORAGE | SC_STATIC)) {
             /* Assembly definition of uninitialized global variable */
+            unsigned Size;
+
+            /* Complete tentative definitions after all declarations are read. */
+            if (IsTypeArray (Entry->Type) &&
+                GetElementCount (Entry->Type) == UNSPECIFIED) {
+                SetElementCount (Entry->Type, 1);
+                Warning ("Incomplete array '%s[]' assumed to have one element",
+                         Entry->Name);
+            }
+            Size = SizeOf (Entry->Type);
+            if (Size == 0) {
+                Error ("Variable '%s' has unknown size", Entry->Name);
+                continue;
+            }
 
             /* Set the segment name only when it changes */
             if (strcmp (GetSegName (SEG_BSS), Entry->V.BssName) != 0) {
@@ -454,7 +465,7 @@ void FinishCompile (void)
             }
             g_usebss ();
             g_defgloblabel (Entry->Name);
-            g_res (SizeOf (Entry->Type));
+            g_res (Size);
             /* Mark as defined; so that it will be exported, not imported */
             Entry->Flags |= SC_DEF;
         }
