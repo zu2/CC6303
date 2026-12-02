@@ -1277,6 +1277,7 @@ static void StructRef (ExprDesc* Expr)
             Value.Flags = E_LOC_PRIMARY | E_RTYPE_LVAL;
             ED_MakeBitField (&Value, Field->V.B.BitOffs, Field->V.B.BitWidth);
             LoadExpr (CF_NONE, &Value);
+            FinalType = ArithmeticType (&Value);
         } else {
             g_asr (Flags | CF_CONST, BitOffs);
             /* The shift leaves the bytes in front of the field in the primary
@@ -1287,9 +1288,8 @@ static void StructRef (ExprDesc* Expr)
             }
         }
 
-        /* A bit-field value returned in registers also undergoes promotion. */
-        Expr->Type = SymIsBitField (Field) && Field->V.B.BitWidth < INT_BITS ?
-                     type_int : FinalType;
+        /* Use the type of the extracted value. */
+        Expr->Type = FinalType;
 
     } else {
 

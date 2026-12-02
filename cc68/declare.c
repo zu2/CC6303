@@ -1810,11 +1810,9 @@ static void OutputBitFieldData (StructInitData* SI)
     if (SI->ValBits > 0) {
 
         unsigned Bytes = (SI->ValBits + CHAR_BITS - 1) / CHAR_BITS;
-        while (Bytes--) {
-            g_defdata (CF_CHAR | CF_UNSIGNED | CF_CONST, SI->BitVal & 0xFFU, 0);
-            SI->BitVal >>= CHAR_BITS;
-            ++SI->Offs;
-        }
+        unsigned char Data[SIZEOF_INT] = { SI->BitVal & 0xFFU, SI->BitVal >> CHAR_BITS };
+        g_defbytes (Data, Bytes);
+        SI->Offs += Bytes;
         SI->BitVal  = 0;
         SI->ValBits = 0;
     }
