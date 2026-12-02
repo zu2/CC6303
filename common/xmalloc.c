@@ -117,7 +117,7 @@ char* xstrdup (const char* S)
         unsigned Len = strlen (S) + 1;
 
         /* Allocate memory and return a copy */
-        return memcpy (xmalloc (Len), S, Len);
+        return xdup (S, Len);
 
     } else {
 

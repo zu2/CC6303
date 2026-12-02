@@ -986,11 +986,7 @@ static int GenOffset(unsigned Flags, int Offs, int save_d, int exact)
     if (Offs + s >= far) {
         if (save_d)
             AddCodeLine("pshb");
-        AddCodeLine("ldab #255");
-        while(Offs >= 255) {
-            Offs -= 255;
-            AddCodeLine("abx");
-        }
+        Offs = AddByABX255(Offs);
         if (exact) {
             AddCodeLine("ldab #$%02X", Offs + s);
             AddCodeLine("abx");
@@ -1896,12 +1892,7 @@ void g_putind (unsigned Flags, unsigned Offs)
     else if (Offs < viaabx) {
         PullX(1);
         AddCodeLine("pshb");
-        AddCodeLine("ldab #$FF");
-        /* 255 per loop */
-        while(Offs >= 255) {
-            AddCodeLine("abx");
-            Offs -= 255;
-        }
+        Offs = AddByABX255(Offs);
         /* Pathalogical case. Remaining offset is 254 and we have a long. In
            that case we inx so that n+2 is 255 */
         if (Offs == 254 && size == 254) {
@@ -3170,10 +3161,7 @@ void g_push (unsigned flags, unsigned long val)
         if ((flags & CF_TYPEMASK) == CF_CHAR && (flags & CF_FORCECHAR)) {
             NotViaX();
             /* Handle as 8 bit value */
-            if (val == 0)
-                AddCodeLine("clrb");
-            else
-                AddCodeLine ("ldab #$%02X", (unsigned char) val);
+            g_getimmed (CF_CHAR | CF_FORCECHAR | CF_CONST, val, 0);
             AddCodeLine ("pshb");
 
         } else {

@@ -163,7 +163,7 @@ static void DefineSym (const char* Def)
     const char* P = Def;
 
     /* The symbol must start with a character or underline */
-    if (Def [0] != '_' && !IsAlpha (Def [0])) {
+    if (!IsIdent (Def [0])) {
         InvDef (Def);
     }
 

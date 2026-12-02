@@ -1849,7 +1849,7 @@ static void PostInc (ExprDesc* Expr)
 
         /* Scale pointers */
         if (IsTypePtr (Expr->Type))
-            size = CheckedSizeOf (Expr->Type + 1);
+            size = CheckedPSizeOf (Expr->Type);
         /* Optimize some special cases */
 
         /* This doesn't work well because it ends up in X - we actually need
@@ -1929,7 +1929,7 @@ static void PostDec (ExprDesc* Expr)
 
         /* Scale pointers */
         if (IsTypePtr (Expr->Type))
-            size = CheckedSizeOf (Expr->Type + 1);
+            size = CheckedPSizeOf (Expr->Type);
         /* Optimize some special cases */
 
         /* This doesn't work well because it ends up in X - we actually need
@@ -3704,7 +3704,7 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
         }
         if (MustScale) {
             /* lhs is a pointer, scale rhs */
-            Expr2.IVal *= CheckedSizeOf (Expr->Type+1);
+            Expr2.IVal *= CheckedPSizeOf (Expr->Type);
         }
 
         /* If the lhs is character sized, the operation may be later done
@@ -3743,7 +3743,7 @@ static void opeq (const GenDesc* Gen, ExprDesc* Expr, const char* Op)
         LoadExpr (CF_NONE, &Expr2);
         if (MustScale) {
             /* lhs is a pointer, scale rhs */
-            g_scale (TypeOf (Expr2.Type), CheckedSizeOf (Expr->Type+1));
+            g_scale (TypeOf (Expr2.Type), CheckedPSizeOf (Expr->Type));
         }
 
         /* If the lhs is character sized, the operation may be later done
@@ -3842,7 +3842,7 @@ static void addsubeq (const GenDesc* Gen, ExprDesc *Expr, const char* Op)
     if (ED_IsConstAbs (&Expr2)) {
         /* Scale the increment for pointers. */
         if (MustScale) {
-            Expr2.IVal *= CheckedSizeOf (Indirect (Expr->Type));
+            Expr2.IVal *= CheckedPSizeOf (Expr->Type);
         }
 
         if (Gen->Tok == TOK_PLUS_ASSIGN && Expr2.IVal == 0 &&
@@ -3868,7 +3868,7 @@ static void addsubeq (const GenDesc* Gen, ExprDesc *Expr, const char* Op)
 
         if (MustScale) {
             /* lhs is a pointer, scale rhs */
-            g_scale (TypeOf (Expr2.Type), CheckedSizeOf (Indirect (Expr->Type)));
+            g_scale (TypeOf (Expr2.Type), CheckedPSizeOf (Expr->Type));
         }
     }
 

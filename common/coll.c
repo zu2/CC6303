@@ -123,8 +123,6 @@ void CollGrow (Collection* C, unsigned Size)
 ** of items to be placed in the collection is known in advance.
 */
 {
-    void** NewItems;
-
     /* Ignore the call if the collection is already large enough */
     if (Size <= C->Size) {
         return;
@@ -132,10 +130,7 @@ void CollGrow (Collection* C, unsigned Size)
 
     /* Grow the collection */
     C->Size = Size;
-    NewItems = xmalloc (C->Size * sizeof (void*));
-    memcpy (NewItems, C->Items, C->Count * sizeof (void*));
-    xfree (C->Items);
-    C->Items = NewItems;
+    C->Items = xrealloc (C->Items, C->Size * sizeof (void*));
 }
 
 
@@ -393,10 +388,7 @@ void CollMoveMultiple (Collection* C, unsigned Start, unsigned Count, unsigned T
     Bytes = Count * sizeof (void*);
 
     /* Allocate temporary storage for the items */
-    TmpItems = xmalloc (Bytes);
-
-    /* Copy the items we have to move to the temporary storage */
-    memcpy (TmpItems, C->Items + Start, Bytes);
+    TmpItems = xdup (C->Items + Start, Bytes);
 
     /* Check if the range has to be moved upwards or downwards. Move the
     ** existing items to their final location, so that the space needed

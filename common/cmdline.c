@@ -100,10 +100,7 @@ static void AddArg (CmdLine* L, char* Arg)
     if (L->Size <= L->Count) {
         /* No space left, reallocate */
         unsigned NewSize = L->Size * 2;
-        char**   NewVec  = xmalloc (NewSize * sizeof (L->Vec[0]));
-        memcpy (NewVec, L->Vec, L->Count * sizeof (L->Vec[0]));
-        xfree (L->Vec);
-        L->Vec  = NewVec;
+        L->Vec  = xrealloc (L->Vec, NewSize * sizeof (L->Vec[0]));
         L->Size = NewSize;
     }
 
