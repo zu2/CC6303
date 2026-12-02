@@ -48,15 +48,17 @@
 	ldx @%1
 	pshx
 
-# int foo = something; func(foo, ....)
+# Duplicate the top word; the discarded load flags must be unused.
 	pshx
 	;invalid XDP
 	tsx
-	ldx $01,x
+	ldx $00,x
 	pshx
+	;invalid DP
 =
 	pshx
 	pshx
+	;invalid DP
 
 # Silly logic removals
 	ldd @one
