@@ -361,13 +361,34 @@
 	clrb
 	clra
 
-#	Turn pula/pulb/xgdx into pulx. This should be safe without a check
-#	we then load D but might need a hint adding
+# Pull the address into X only if the following load replaces all of AB.
 	pula
 	pulb
 	xgdx ; DtoX
+	ldd %1
 =
 	pulx
+	ldd %1
+
+	pula
+	pulb
+	xgdx ; DtoX
+	clra
+	ldab %1
+=
+	pulx
+	clra
+	ldab %1
+
+	pula
+	pulb
+	xgdx ; DtoX
+	ldab %1
+	clra
+=
+	pulx
+	ldab %1
+	clra
 
 #	DP optimized constants
 #
