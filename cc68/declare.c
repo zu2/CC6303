@@ -1540,6 +1540,26 @@ static void Declarator (const DeclSpec* Spec, Declaration* D, declmode_t Mode)
 
 
 
+static void CheckArrayElementType (const Type* T)
+/* Check array element types, including arrays behind pointers. */
+{
+    while (T->C != T_END) {
+        if (IsTypeArray (T)) {
+            ++T;
+            if (SizeOf (T) == 0 &&
+                (!IsTypeArray (T) || GetElementCount (T) == UNSPECIFIED) &&
+                (!IsTypeVoid (T) || IS_Get (&Standard) != STD_CC68)) {
+                Error ("Array element type is incomplete or has zero size");
+                return;
+            }
+        } else {
+            ++T;
+        }
+    }
+}
+
+
+
 /*****************************************************************************/
 /*                                   code                                    */
 /*****************************************************************************/
@@ -1590,6 +1610,8 @@ void ParseDecl (const DeclSpec* Spec, Declaration* D, declmode_t Mode)
 
     /* Do several fixes on qualifiers */
     FixQualifiers (D->Type);
+
+    CheckArrayElementType (D->Type);
 
     /* If we have a function, add a special storage class */
     if (IsTypeFunc (D->Type)) {
