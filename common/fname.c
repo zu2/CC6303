@@ -58,28 +58,11 @@
 const char* FindExt (const char* Name)
 /* Return a pointer to the file extension in Name or NULL if there is none */
 {
-    const char* S;
-
-    /* Get the length of the name */
-    unsigned Len = strlen (Name);
-    if (Len < 2) {
+    if (strlen (Name) < 2) {
         return 0;
     }
 
-    /* Get a pointer to the last character */
-    S = Name + Len - 1;
-
-    /* Search for the dot, beware of subdirectories */
-    while (S >= Name && *S != '.' && *S != '\\' && *S != '/') {
-        --S;
-    }
-
-    /* Did we find an extension? */
-    if (*S == '.') {
-        return S;
-    } else {
-        return 0;
-    }
+    return strrchr (FindName (Name), '.');
 }
 
 
