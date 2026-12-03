@@ -96,6 +96,9 @@ struct StructInitData {
 static void ParseTypeSpec (DeclSpec* D, long Default, TypeCode Qualifiers);
 /* Parse a type specifier */
 
+static SymEntry* ForwardESU (const char* Name, unsigned Type);
+/* Handle an enum, struct or union forward declaration. */
+
 static unsigned ParseInitInternal (Type* T, int AllowFlexibleMembers);
 /* Parse initialization of variables. Return the number of data bytes. */
 
@@ -445,16 +448,19 @@ static void ParseStorageClass (DeclSpec* D, unsigned DefStorage)
 
 
 
-static void ParseEnumDecl (void)
+static void ParseEnumDecl (const char* Name)
 /* Process an enum declaration . */
 {
     int EnumVal;
     ident Ident;
 
-    /* Accept forward definitions */
+    /* Accept forward declarations. */
     if (CurTok.Tok != TOK_LCURLY) {
+        ForwardESU (Name, SC_ENUMTAG);
         return;
     }
+
+    AddEnumSym (Name, 0);
 
     /* Skip the opening curly brace */
     NextToken ();
@@ -490,6 +496,7 @@ static void ParseEnumDecl (void)
         NextToken ();
     }
     ConsumeRCurly ();
+    AddEnumSym (Name, SC_DEF);
 }
 
 
@@ -533,17 +540,21 @@ static int ParseFieldWidth (Declaration* Decl)
 
 
 
-static SymEntry* StructOrUnionForwardDecl (const char* Name, unsigned Type)
-/* Handle a struct or union forward decl */
+static SymEntry* ForwardESU (const char* Name, unsigned Type)
+/* Handle an enum, struct or union forward declaration. */
 {
-    /* Try to find a struct/union with the given name. If there is none,
+    /* Try to find an enum/struct/union with the given name. If there is none,
     ** insert a forward declaration into the current lexical level.
     */
     SymEntry* Entry = FindTagSym (Name);
     if (Entry == 0) {
-        Entry = AddStructSym (Name, Type, 0, 0);
+        if (Type == SC_ENUMTAG) {
+            Entry = AddEnumSym (Name, 0);
+        } else {
+            Entry = AddStructSym (Name, Type, 0, 0);
+        }
     } else if ((Entry->Flags & SC_TYPEMASK) != Type) {
-        /* Already defined, but no struct */
+        /* Already declared as a different kind of tag. */
         Error ("Symbol '%s' is already different kind", Name);
     }
     return Entry;
@@ -615,7 +626,7 @@ static SymEntry* ParseUnionDecl (const char* Name)
 
     if (CurTok.Tok != TOK_LCURLY) {
         /* Just a forward declaration. */
-        return StructOrUnionForwardDecl (Name, SC_UNION);
+        return ForwardESU (Name, SC_UNION);
     }
 
     /* Add a forward declaration for the struct in the current lexical level */
@@ -727,7 +738,7 @@ static SymEntry* ParseStructDecl (const char* Name)
 
     if (CurTok.Tok != TOK_LCURLY) {
         /* Just a forward declaration. */
-        return StructOrUnionForwardDecl (Name, SC_STRUCT);
+        return ForwardESU (Name, SC_STRUCT);
     }
 
     /* Add a forward declaration for the struct in the current lexical level */
@@ -1085,28 +1096,19 @@ static void ParseTypeSpec (DeclSpec* D, long Default, TypeCode Qualifiers)
 
         case TOK_ENUM:
             NextToken ();
-            if (CurTok.Tok != TOK_LCURLY) {
-                /* Named enum */
-                if (CurTok.Tok == TOK_IDENT) {
-                    /* Find an entry with this name */
-                    Entry = FindTagSym (CurTok.Ident);
-                    if (Entry) {
-                        if (SymIsLocal (Entry) && (Entry->Flags & SC_ENUM) == 0) {
-                            Error ("Symbol '%s' is already different kind", Entry->Name);
-                        }
-                    } else {
-                        /* Insert entry into table ### */
-                    }
-                    /* Skip the identifier */
-                    NextToken ();
-                } else {
+            if (CurTok.Tok == TOK_IDENT) {
+                strcpy (Ident, CurTok.Ident);
+                NextToken ();
+            } else {
+                if (CurTok.Tok != TOK_LCURLY) {
                     Error ("Identifier expected");
                 }
+                AnonName (Ident, "enum");
             }
             /* Remember we have an extra type decl */
             D->Flags |= DS_EXTRA_TYPE;
             /* Parse the enum decl */
-            ParseEnumDecl ();
+            ParseEnumDecl (Ident);
             D->Type[0].C = T_INT;
             D->Type[1].C = T_END;
             break;

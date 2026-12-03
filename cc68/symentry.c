@@ -122,6 +122,7 @@ void DumpSymEntry (FILE* F, const SymEntry* E)
         { "SC_BITFIELD",    SC_BITFIELD         },
         { "SC_STRUCTFIELD", SC_STRUCTFIELD      },
         { "SC_UNION",       SC_UNION            },
+        { "SC_ENUMTAG",     SC_ENUMTAG          },
         { "SC_STRUCT",      SC_STRUCT           },
         { "SC_AUTO",        SC_AUTO             },
         { "SC_REGISTER",    SC_REGISTER         },

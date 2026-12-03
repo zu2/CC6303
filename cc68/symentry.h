@@ -107,6 +107,7 @@ struct CodeEntry;
 #define SC_STRUCTFIELD  0x4003U         /* Struct or union field */
 #define SC_BITFIELD     0x4004U         /* A bit-field inside a struct or union */
 #define SC_TYPEDEF      0x4005U         /* A typedef */
+#define SC_ENUMTAG      0x4006U         /* Enum tag */
 #define SC_TYPEMASK     0x400FU         /* Mask for above types */
 
 #define SC_ZEROPAGE     0x8000U         /* Symbol marked as zeropage */

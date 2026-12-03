@@ -634,6 +634,27 @@ SymEntry* AddStructSym (const char* Name, unsigned Type, unsigned Size, SymTable
 
 
 
+SymEntry* AddEnumSym (const char* Name, unsigned Flags)
+/* Add an enum tag declaration or definition and return it. */
+{
+    SymEntry* Entry = FindSymInTable (TagTab, Name, HashSym (Name));
+    if (Entry) {
+        if ((Entry->Flags & SC_TYPEMASK) != SC_ENUMTAG) {
+            Error ("Symbol '%s' is already different kind", Name);
+        } else if (SymIsDef (Entry) && (Flags & SC_DEF)) {
+            Error ("Multiple definition for '%s'", Name);
+        } else {
+            Entry->Flags |= Flags;
+        }
+    } else {
+        Entry = NewSymEntry (Name, SC_ENUMTAG | Flags);
+        AddSymEntry (TagTab, Entry);
+    }
+    return Entry;
+}
+
+
+
 SymEntry* AddBitField (const char* Name, const Type* T, unsigned Offs, unsigned BitOffs, unsigned Width, int SignednessSpecified)
 /* Add a bit field to the local symbol table and return the symbol entry */
 {

@@ -158,6 +158,9 @@ unsigned short FindSPAdjustment (const char* Name);
 SymEntry* AddStructSym (const char* Name, unsigned Type, unsigned Size, SymTable* Tab);
 /* Add a struct/union entry and return it */
 
+SymEntry* AddEnumSym (const char* Name, unsigned Flags);
+/* Add an enum tag declaration or definition and return it. */
+
 SymEntry* AddBitField (const char* Name, const Type* T, unsigned Offs, unsigned BitOffs, unsigned Width, int SignednessSpecified);
 /* Add a bit field to the local symbol table and return the symbol entry */
 
