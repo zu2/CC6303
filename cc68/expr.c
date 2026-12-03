@@ -1443,18 +1443,10 @@ void Store (ExprDesc* Expr, const Type* StoreType)
             break;
 
         case E_LOC_GLOBAL:
-            /* Global variable */
-            g_putstatic (Flags, Expr->Name, Expr->IVal);
-            break;
-
         case E_LOC_STATIC:
         case E_LOC_LITERAL:
-            /* Static variable or literal in the literal pool */
-            g_putstatic (Flags, Expr->Name, Expr->IVal);
-            break;
-
         case E_LOC_REGISTER:
-            /* Register variable */
+            /* Addressing mode is already encoded in Flags. */
             g_putstatic (Flags, Expr->Name, Expr->IVal);
             break;
 
@@ -1532,18 +1524,10 @@ void StoreX (ExprDesc* Expr, const Type* StoreType)
             break;
 
         case E_LOC_GLOBAL:
-            /* Global variable */
-            g_putstatic (Flags|CF_USINGX, Expr->Name, Expr->IVal);
-            break;
-
         case E_LOC_STATIC:
         case E_LOC_LITERAL:
-            /* Static variable or literal in the literal pool */
-            g_putstatic (Flags|CF_USINGX, Expr->Name, Expr->IVal);
-            break;
-
         case E_LOC_REGISTER:
-            /* Register variable */
+            /* Addressing mode is already encoded in Flags. */
             g_putstatic (Flags|CF_USINGX, Expr->Name, Expr->IVal);
             break;
 
