@@ -4505,30 +4505,12 @@ void g_dec (unsigned flags, unsigned long val)
 
         case CF_INT:
             if (flags & CF_USINGX) {
-                if (val == 1) {
-                    AddCodeLine("dex");
-                    ModifyX(1);
-                    break;
-                }
-                if (val == 2) {
-                    AddCodeLine("dex");
-                    AddCodeLine("dex");
-                    ModifyX(2);
-                    break;
-                }
-                if (val == 3) {
-                    AddCodeLine("dex");
-                    AddCodeLine("dex");
-                    AddCodeLine("dex");
-                    ModifyX(3);
-                    break;
-                }
-                if (val == 4) {
-                    AddCodeLine("dex");
-                    AddCodeLine("dex");
-                    AddCodeLine("dex");
-                    AddCodeLine("dex");
-                    ModifyX(4);
+                if (val >= 1 && val <= 4) {
+                    unsigned I;
+                    for (I = 0; I < val; ++I) {
+                        AddCodeLine("dex");
+                    }
+                    ModifyX((int)val);
                     break;
                 }
                 NotViaX();
