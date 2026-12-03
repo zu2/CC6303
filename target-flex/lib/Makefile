@@ -1,4 +1,4 @@
-OBJ = flexcon.o fms.o
+OBJ = exit.o flexcon.o fms.o
 
 OBJ += errno.o fclose.o fgetc.o fopen.o fputc.o fputs.o putchar.o
 OBJ += rewind.o unlink.o

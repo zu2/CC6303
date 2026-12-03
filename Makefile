@@ -90,6 +90,7 @@ install:
 	cp target-mc10/tools/tapeify /opt/cc68/lib/mc10-tapeify
 	cp target-mc10/include/*.h /opt/cc68/include/mc10/
 	cp target-flex/lib/libflex.a /opt/cc68/lib
+	cp target-flex/lib/crt0.o /opt/cc68/lib/crt0_flex.o
 	cp target-flex/tools/binify /opt/cc68/lib/flex-binify
 	cp target-flex/include/*.h /opt/cc68/include/flex/
 	cp target-bm/lib/libbm.a /opt/cc68/lib

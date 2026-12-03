@@ -27,15 +27,13 @@ l1:
 		staa @tmp
 		stab @tmp+1
 	
-		ldaa AC2B
-		ldab AC2C
+		ldaa $AC2B
+		ldab $AC2C
 		subb @tmp+1
 		sbca @tmp
 		bcs nofit
 		; Allow some stack space
-		deca
-		bcs nofit
-		deca
+		sbca #2
 		bcs nofit
 
 		ldx #__bss
@@ -56,18 +54,20 @@ wiped:
 		staa @one+1
 
 		; Memory layout
-		ldaa AC2B
-		ldab AC2C
+		ldaa $AC2B
+		ldab $AC2C
 		subb #$80		; 128 byte line copy
 		sbca #$00
 		staa @tmp
 		stab @tmp+1
 		ldx @tmp
-		subb #$82		; 130 byte line arg worst case
+		subb #$84		; 64 arguments, argv[0], and NULL
 		sbca #$00
 		staa @tmp2
 		stab @tmp2+1
-		lds @tmp2
+		ldx @tmp2
+		stx @tmp3
+		txs
 
 		clr @tmp1		; argc
 
@@ -83,7 +83,7 @@ wiped:
 		; Assign argv[0] to a constant string
 
 		ldaa #>arg0
-		ldaa #<arg0
+		ldab #<arg0
 		bsr storearg
 		;
 		; Start processing the next argument
@@ -108,6 +108,7 @@ leadspace:
 		ldaa @tmp		; arg pointer
 		ldab @tmp+1
 		bsr storearg
+		ldx $AC14
 		;
 		;	Copy the argument
 		;
@@ -125,8 +126,9 @@ copynext:
 		cmpb #$20
 		beq argend
 		inx
-		beq copynext
+		bra copynext
 argend:
+		stx $AC14
 		;
 		; End of string marker
 		;
@@ -157,13 +159,12 @@ done:
 		clrb
 		bsr storearg
 		dec @tmp1		; argc is the NULL marker arg
-		sts @tmp		; S is balanced so is argv[0] ptr
 		ldab @tmp1		; argc
 		clra
 		pshb
 		psha
-		ldaa @tmp
-		ldab @tmp+1
+		ldaa @tmp3
+		ldab @tmp3+1
 		pshb
 		psha
 		jsr _main

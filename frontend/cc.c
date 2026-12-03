@@ -63,6 +63,7 @@
 #define CMD_LD		FCCPATH"bin/ld6800"
 #define CRT0		LIBPATH"crt0.o"
 #define CRT0_MC10	LIBPATH"crt0_mc10.o"
+#define CRT0_FLEX	LIBPATH"crt0_flex.o"
 #define CRT0_BM		LIBPATH"crt0_bm.o"
 #define LIBC		LIBPATH"libc.a"
 #define LIB6800		LIBPATH"lib6800.a"
@@ -574,6 +575,8 @@ void link_phase(void)
 		/* Start with crt0.o, end with libc.a and support libraries */
 		if (targetos == OS_MC10)
 			add_argument(CRT0_MC10);
+		else if (targetos == OS_FLEX)
+			add_argument(CRT0_FLEX);
 		else if (targetos == OS_BM)
 			add_argument(CRT0_BM);
 		else	/* For now - we will want one per target */
