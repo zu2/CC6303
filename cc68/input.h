@@ -113,10 +113,10 @@ int NextLine (void);
 const char* GetInputFile (const struct IFile* IF);
 /* Return a filename from an IFile struct */
 
-const char* GetCurrentFile (void);
+const char* GetCurrentFileName (void);
 /* Return the name of the current input file */
 
-unsigned GetCurrentLine (void);
+unsigned GetCurrentLineNum (void);
 /* Return the line number in the current input file */
 
 void CreateDependencies (void);

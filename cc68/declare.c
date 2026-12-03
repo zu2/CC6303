@@ -1152,7 +1152,7 @@ static void ParamTypeCvt (SymEntry* Sym)
     if (IsTypeArray (T)) {
         T->C = T_PTR;
     } else if (IsTypeFunc (T)) {
-        Sym->Type = PointerTo (T);
+        Sym->Type = NewPointerTo (T);
         TypeFree (T);
         Sym->Flags &= ~SC_FUNC;
     }

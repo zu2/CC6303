@@ -249,7 +249,7 @@ Type* GetCharArrayType (unsigned Len);
 Type* GetImplicitFuncType (void);
 /* Return a type string for an inplicitly declared function */
 
-Type* PointerTo (const Type* T);
+Type* NewPointerTo (const Type* T);
 /* Return a type string that is "pointer to T". The type string is allocated
 ** on the heap and may be freed after use.
 */

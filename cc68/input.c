@@ -537,7 +537,7 @@ const char* GetInputFile (const struct IFile* IF)
 
 
 
-const char* GetCurrentFile (void)
+const char* GetCurrentFileName (void)
 /* Return the name of the current input file */
 {
     if (CollCount (&AFiles) > 0) {
@@ -557,7 +557,7 @@ const char* GetCurrentFile (void)
 
 
 
-unsigned GetCurrentLine (void)
+unsigned GetCurrentLineNum (void)
 /* Return the line number in the current input file */
 {
     if (CollCount (&AFiles) > 0) {

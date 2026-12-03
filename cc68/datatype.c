@@ -207,7 +207,7 @@ Type* GetImplicitFuncType (void)
 
 
 
-Type* PointerTo (const Type* T)
+Type* NewPointerTo (const Type* T)
 /* Return a type string that is "pointer to T". The type string is allocated
 ** on the heap and may be freed after use.
 */
@@ -582,7 +582,7 @@ Type* ArrayToPtr (Type* T)
 /* Convert an array to a pointer to it's first element */
 {
     /* Return pointer to first element */
-    return PointerTo (GetElementType (T));
+    return NewPointerTo (GetElementType (T));
 }
 
 
@@ -732,7 +732,7 @@ Type* PtrConversion (Type* T)
 */
 {
     if (IsTypeFunc (T)) {
-        return PointerTo (T);
+        return NewPointerTo (T);
     } else if (IsTypeArray (T)) {
         return ArrayToPtr (T);
     } else {

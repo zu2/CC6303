@@ -216,7 +216,7 @@ void TypeConversion (ExprDesc* Expr, Type* NewType)
 
     /* If Expr is a function, convert it to pointer to function */
     if (IsTypeFunc(Expr->Type)) {
-        Expr->Type = PointerTo (Expr->Type);
+        Expr->Type = NewPointerTo (Expr->Type);
     }
 
     /* If both types are equal, no conversion is needed */

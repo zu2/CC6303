@@ -297,7 +297,7 @@ static void OldStyleComment (void)
     /* Remember the current line number, so we can output better error
     ** messages if the comment is not terminated in the current file.
     */
-    unsigned StartingLine = GetCurrentLine();
+    unsigned StartingLine = GetCurrentLineNum();
 
     /* Skip the start of comment chars */
     NextChar ();
@@ -1413,7 +1413,7 @@ void Preprocess (void)
 
 Done:
     if (Verbosity > 1 && SB_NotEmpty (Line)) {
-        printf ("%s(%u): %.*s\n", GetCurrentFile (), GetCurrentLine (),
+        printf ("%s(%u): %.*s\n", GetCurrentFileName (), GetCurrentLineNum (),
                 (int) SB_GetLen (Line), SB_GetConstBuf (Line));
     }
 }

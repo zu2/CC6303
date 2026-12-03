@@ -124,8 +124,8 @@ void Fatal (const char* Format, ...)
         FileName = GetInputName (CurTok.LI);
         LineNum  = GetInputLine (CurTok.LI);
     } else {
-        FileName = GetCurrentFile ();
-        LineNum  = GetCurrentLine ();
+        FileName = GetCurrentFileName ();
+        LineNum  = GetCurrentLineNum ();
     }
 
     fprintf (stderr, "%s(%u): Fatal: ", FileName, LineNum);
@@ -154,8 +154,8 @@ void Internal (const char* Format, ...)
         FileName = GetInputName (CurTok.LI);
         LineNum  = GetInputLine (CurTok.LI);
     } else {
-        FileName = GetCurrentFile ();
-        LineNum  = GetCurrentLine ();
+        FileName = GetCurrentFileName ();
+        LineNum  = GetCurrentLineNum ();
     }
 
     fprintf (stderr, "%s(%u): Internal compiler error:\n",
@@ -227,7 +227,7 @@ void PPError (const char* Format, ...)
 {
     va_list ap;
     va_start (ap, Format);
-    IntError (GetCurrentFile(), GetCurrentLine(), Format, ap);
+    IntError (GetCurrentFileName(), GetCurrentLineNum(), Format, ap);
     va_end (ap);
 }
 
@@ -290,7 +290,7 @@ void PPWarning (const char* Format, ...)
 {
     va_list ap;
     va_start (ap, Format);
-    IntWarning (GetCurrentFile(), GetCurrentLine(), Format, ap);
+    IntWarning (GetCurrentFileName(), GetCurrentLineNum(), Format, ap);
     va_end (ap);
 }
 
