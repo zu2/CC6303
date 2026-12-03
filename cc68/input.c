@@ -332,11 +332,8 @@ static void CloseIncludeFile (void)
 {
     AFile* Input;
 
-    /* Get the number of active input files */
-    unsigned AFileCount = CollCount (&AFiles);
-
     /* Must have an input file when called */
-    PRECONDITION (AFileCount > 0);
+    PRECONDITION (CollCount (&AFiles) > 0);
 
     /* Get the current active input file */
     Input = (AFile*) CollLast (&AFiles);
@@ -345,7 +342,7 @@ static void CloseIncludeFile (void)
     fclose (Input->F);
 
     /* Delete the last active file from the active file collection */
-    CollDelete (&AFiles, AFileCount-1);
+    CollPop (&AFiles);
 
     /* If we had added an extra search path for this AFile, remove it */
     if (Input->SearchPath) {
@@ -543,9 +540,8 @@ const char* GetInputFile (const struct IFile* IF)
 const char* GetCurrentFile (void)
 /* Return the name of the current input file */
 {
-    unsigned AFileCount = CollCount (&AFiles);
-    if (AFileCount > 0) {
-        const AFile* AF = (const AFile*) CollAt (&AFiles, AFileCount-1);
+    if (CollCount (&AFiles) > 0) {
+        const AFile* AF = (const AFile*) CollConstLast (&AFiles);
         return AF->Input->Name;
     } else {
         /* No open file. Use the main file if we have one. */
@@ -564,9 +560,8 @@ const char* GetCurrentFile (void)
 unsigned GetCurrentLine (void)
 /* Return the line number in the current input file */
 {
-    unsigned AFileCount = CollCount (&AFiles);
-    if (AFileCount > 0) {
-        const AFile* AF = (const AFile*) CollAt (&AFiles, AFileCount-1);
+    if (CollCount (&AFiles) > 0) {
+        const AFile* AF = (const AFile*) CollConstLast (&AFiles);
         return AF->Line;
     } else {
         /* No open file */
