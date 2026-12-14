@@ -87,6 +87,8 @@ unsigned char Preprocessing = 0;
 #define IFCOND_NEEDTERM 0x04U
 static unsigned char IfStack[MAX_IFS];
 static int           IfIndex = -1;
+static int           IfBase = -1;
+static int           Skip;
 
 /* Buffer for macro expansion */
 static StrBuf* MLine;
@@ -306,7 +308,7 @@ static void OldStyleComment (void)
     /* Skip the comment */
     while (CurC != '*' || NextC != '/') {
         if (CurC == '\0') {
-            if (NextLine () == 0) {
+            if (NextLineInFile () == 0) {
                 PPError ("End-of-file reached in comment starting at line %u",
                          StartingLine);
                 return;
@@ -345,7 +347,7 @@ static void NewStyleComment (void)
 
 
 static int SkipWhitespace (int SkipLines)
-/* Skip white space in the input stream. Do also skip newlines if SkipLines
+/* Skip white space and comments in the input stream. Do also skip newlines if SkipLines
 ** is true. Return zero if nothing was skipped, otherwise return a
 ** value != zero.
 */
@@ -354,6 +356,13 @@ static int SkipWhitespace (int SkipLines)
     while (1) {
         if (IsSpace (CurC)) {
             NextChar ();
+            Skipped = 1;
+        } else if (CurC == '/' && NextC == '*') {
+            OldStyleComment ();
+            Skipped = 1;
+        } else if (CurC == '/' && NextC == '/' &&
+                   IS_Get (&Standard) >= STD_C99) {
+            NewStyleComment ();
             Skipped = 1;
         } else if (CurC == '\0' && SkipLines) {
             /* End of line, read next */
@@ -405,6 +414,16 @@ static void CopyQuotedString (StrBuf* Target)
 /*****************************************************************************/
 /*                                Macro stuff                                */
 /*****************************************************************************/
+
+
+
+static void CheckDirectiveEnd (const char* Name)
+{
+    SkipWhitespace (0);
+    if (CurC != '\0') {
+        PPWarning ("Extra tokens at end of #%s directive", Name);
+    }
+}
 
 
 
@@ -924,16 +943,6 @@ static unsigned Pass1 (StrBuf* Source, StrBuf* Target)
             }
         } else if (IsQuote (CurC)) {
             CopyQuotedString (Target);
-        } else if (CurC == '/' && NextC == '*') {
-            if (!IsSpace (SB_LookAtLast (Target))) {
-                SB_AppendChar (Target, ' ');
-            }
-            OldStyleComment ();
-        } else if (IS_Get (&Standard) >= STD_C99 && CurC == '/' && NextC == '/') {
-            if (!IsSpace (SB_LookAtLast (Target))) {
-                SB_AppendChar (Target, ' ');
-            }
-            NewStyleComment ();
         } else {
             SB_AppendChar (Target, CurC);
             NextChar ();
@@ -1041,9 +1050,6 @@ static void DoError (void)
     } else {
         PPError ("#error: %s", SB_GetConstBuf (Line) + SB_GetIndex (Line));
     }
-
-    /* Clear the rest of line */
-    ClearLine ();
 }
 
 
@@ -1062,8 +1068,6 @@ static int DoIf (int Skip)
     Token SavedNextTok = NextTok;
 
     if (Skip) {
-        SB_Clear (MLine);
-        Pass1 (Line, MLine);     /* Read past multi-line comments. */
         return PushIf (Skip, 1, 0);
     }
 
@@ -1094,6 +1098,9 @@ static int DoIf (int Skip)
 
     /* Call the expression parser */
     ConstExpr (hie1, &Expr);
+    if (CurTok.Tok != TOK_SEMI || NextTok.Tok != TOK_SEMI || CurC != '\0') {
+        PPError ("Invalid token in preprocessor expression");
+    }
 
     /* End preprocessing mode */
     Preprocessing = 0;
@@ -1112,13 +1119,16 @@ static int DoIfDef (int skip, int flag)
 /* Process #ifdef if flag == 1, or #ifndef if flag == 0. */
 {
     ident Ident;
+    int IsDef = 0;
 
-    SkipWhitespace (0);
-    if (MacName (Ident) == 0) {
-        return 0;
-    } else {
-        return PushIf (skip, flag, IsMacro(Ident));
+    if (!skip) {
+        SkipWhitespace (0);
+        if (MacName (Ident)) {
+            IsDef = IsMacro (Ident);
+            CheckDirectiveEnd (flag ? "ifdef" : "ifndef");
+        }
     }
+    return PushIf (skip, flag, IsDef);
 }
 
 
@@ -1233,9 +1243,27 @@ static void DoWarning (void)
     } else {
         PPWarning ("#warning: %s", SB_GetConstBuf (Line) + SB_GetIndex (Line));
     }
+}
 
-    /* Clear the rest of line */
-    ClearLine ();
+
+
+int BeginPreprocessFile (void)
+{
+    int PreviousBase = IfBase;
+    IfBase = IfIndex;
+    return PreviousBase;
+}
+
+
+
+void EndPreprocessFile (int PreviousBase)
+{
+    if (IfIndex > IfBase) {
+        PPError ("'#endif' expected");
+    }
+    IfIndex = IfBase;
+    IfBase = PreviousBase;
+    Skip = 0;
 }
 
 
@@ -1243,7 +1271,6 @@ static void DoWarning (void)
 void Preprocess (void)
 /* Preprocess a line */
 {
-    int         Skip;
     ident       Directive;
 
     /* Create the output buffer if we don't already have one */
@@ -1255,7 +1282,6 @@ void Preprocess (void)
     SkipWhitespace (0);
 
     /* Check for stuff to skip */
-    Skip = 0;
     while (CurC == '\0' || CurC == '#' || Skip) {
 
         /* Check for preprocessor lines lines */
@@ -1267,8 +1293,9 @@ void Preprocess (void)
                 continue;
             }
             if (!IsSym (Directive)) {
-                PPError ("Preprocessor directive expected");
-                ClearLine ();
+                if (!Skip) {
+                    PPError ("Preprocessor directive expected");
+                }
             } else {
                 switch (FindPPToken (Directive)) {
 
@@ -1279,8 +1306,14 @@ void Preprocess (void)
                         break;
 
                     case PP_ELIF:
-                        if (IfIndex >= 0) {
+                        if (IfIndex > IfBase) {
                             if ((IfStack[IfIndex] & IFCOND_ELSE) == 0) {
+
+                                if (IfIndex >= MAX_IFS-1) {
+                                    PPError ("Too many nested #if clauses");
+                                    Skip = 1;
+                                    break;
+                                }
 
                                 /* Handle as #else/#if combination */
                                 if ((IfStack[IfIndex] & IFCOND_SKIP) == 0) {
@@ -1300,7 +1333,8 @@ void Preprocess (void)
                         break;
 
                     case PP_ELSE:
-                        if (IfIndex >= 0) {
+                        CheckDirectiveEnd ("else");
+                        if (IfIndex > IfBase) {
                             if ((IfStack[IfIndex] & IFCOND_ELSE) == 0) {
                                 if ((IfStack[IfIndex] & IFCOND_SKIP) == 0) {
                                     Skip = !Skip;
@@ -1315,16 +1349,17 @@ void Preprocess (void)
                         break;
 
                     case PP_ENDIF:
-                        if (IfIndex >= 0) {
+                        CheckDirectiveEnd ("endif");
+                        if (IfIndex > IfBase) {
                             /* Remove any clauses on top of stack that do not
                             ** need a terminating #endif.
                             */
-                            while (IfIndex >= 0 && (IfStack[IfIndex] & IFCOND_NEEDTERM) == 0) {
+                            while (IfIndex > IfBase && (IfStack[IfIndex] & IFCOND_NEEDTERM) == 0) {
                                 --IfIndex;
                             }
 
                             /* Stack may not be empty here or something is wrong */
-                            CHECK (IfIndex >= 0);
+                            CHECK (IfIndex > IfBase);
 
                             /* Remove the clause that needs a terminator */
                             Skip = (IfStack[IfIndex--] & IFCOND_SKIP) != 0;
@@ -1359,9 +1394,6 @@ void Preprocess (void)
 
                     case PP_LINE:
                         /* Should do something in C99 at least, but we ignore it */
-                        if (!Skip) {
-                            ClearLine ();
-                        }
                         break;
 
                     case PP_PRAGMA:
@@ -1387,7 +1419,6 @@ void Preprocess (void)
                             if (!Skip) {
                                 PPError ("Preprocessor directive expected");
                             }
-                            ClearLine ();
                         }
                         break;
 
@@ -1395,15 +1426,14 @@ void Preprocess (void)
                         if (!Skip) {
                             PPError ("Preprocessor directive expected");
                         }
-                        ClearLine ();
                 }
             }
 
         }
+        /* Read past comments in discarded text without expanding macros. */
+        SB_Clear (MLine);
+        Pass1 (Line, MLine);
         if (NextLine () == 0) {
-            if (IfIndex >= 0) {
-                PPError ("'#endif' expected");
-            }
             return;
         }
         SkipWhitespace (0);

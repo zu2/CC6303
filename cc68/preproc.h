@@ -64,6 +64,12 @@ extern unsigned char Preprocessing;
 
 
 
+int BeginPreprocessFile (void);
+/* Start a file and return the previous conditional stack base. */
+
+void EndPreprocessFile (int PreviousBase);
+/* Check for unclosed conditionals and restore the previous stack base. */
+
 void Preprocess (void);
 /* Preprocess a line */
 

@@ -110,6 +110,9 @@ StrBuf* InitLine (StrBuf* Buf);
 int NextLine (void);
 /* Get a line from the current input. Returns 0 on end of file. */
 
+int NextLineInFile (void);
+/* Get a line without leaving the current file. */
+
 const char* GetInputFile (const struct IFile* IF);
 /* Return a filename from an IFile struct */
 

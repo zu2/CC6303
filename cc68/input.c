@@ -63,6 +63,7 @@
 #include "input.h"
 #include "lineinfo.h"
 #include "output.h"
+#include "preproc.h"
 
 
 
@@ -100,6 +101,7 @@ struct AFile {
     FILE*       F;              /* Input file stream */
     IFile*      Input;          /* Points to corresponding IFile */
     int         SearchPath;     /* True if we've added a path for this file */
+    int         IfBase;         /* Conditional stack base of the parent file */
 };
 
 /* List of all input files */
@@ -165,6 +167,7 @@ static AFile* NewAFile (IFile* IF, FILE* F)
     AF->Line  = 0;
     AF->F     = F;
     AF->Input = IF;
+    AF->IfBase = BeginPreprocessFile ();
 
     /* Increment the usage counter of the corresponding IFile. If this
     ** is the first use, set the file data and output debug info if
@@ -338,6 +341,8 @@ static void CloseIncludeFile (void)
     /* Get the current active input file */
     Input = (AFile*) CollLast (&AFiles);
 
+    EndPreprocessFile (Input->IfBase);
+
     /* Close the current input file (we're just reading so no error check) */
     fclose (Input->F);
 
@@ -441,8 +446,8 @@ StrBuf* InitLine (StrBuf* Buf)
 
 
 
-int NextLine (void)
-/* Get a line from the current input. Returns 0 on end of file. */
+int NextLineInFile (void)
+/* Get a line without leaving the current file. */
 {
     AFile*      Input;
 
@@ -470,17 +475,7 @@ int NextLine (void)
                 break;
             }
 
-            /* Leave the current file */
-            CloseIncludeFile ();
-
-            /* If there is no file open, bail out, otherwise get the
-            ** previous input file and start over.
-            */
-            if (CollCount (&AFiles) == 0) {
-                return 0;
-            }
-            Input = CollLast (&AFiles);
-            continue;
+            return 0;
         }
 
         /* Check for end of line */
@@ -525,6 +520,20 @@ int NextLine (void)
 
     /* Done */
     return 1;
+}
+
+
+
+int NextLine (void)
+/* Get a line, returning to the including file at EOF. */
+{
+    while (CollCount (&AFiles) > 0) {
+        if (NextLineInFile ()) {
+            return 1;
+        }
+        CloseIncludeFile ();
+    }
+    return 0;
 }
 
 
