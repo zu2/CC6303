@@ -1695,61 +1695,76 @@ void g_leasp (unsigned Flags, int Offs)
         }
         return;
     }
-    Offs = -Offs;
     /* Calculate the offset relative to sp */
-    Offs += StackPtr;
-
+    Offs = StackPtr - Offs;
     AddCodeLine(";+leasp %d %d", FramePtr, Offs);
-
-    if (!(Flags & CF_USINGX)) {
-        if (CPU == CPU_6800) {
-            Offs = -Offs;
-            Offs += 3;		/* Cost of the jsr +1 */
-            if (Offs < 256) {
-                if (Offs)
-                    AddCodeLine("ldab #$%02X", Offs);
-                else
-                    AddCodeLine("clrb");
-                AddCodeLine("jsr leasp8");
-            } else {
-                AssignD(Offs, 0);
-                AddCodeLine("jsr leasp");
-            }
-        } else {
-            /* No smarter way when going via D */
-            AddCodeLine("sts @tmp1");
-            Offs --;		/* Because 1,sp is the top of stack vars */
-            if (Offs) {
-                AssignD(-Offs, 0);
-                AddD("@tmp1", 0);
-            } else {
-                LoadD("@tmp1", 0);
-            }
-        }
-        return;
-    }
 
     /* Easier to work backwards */
     Offs = -Offs;
 
-    InvalidateX();		/* OPTIMIZE: can we use GenOffset type logic */
-    AddCodeLine("tsx");
-    /* OPTIMIZE: probably > 1018 - work this out properly */
-    if (Offs < 1018 && CPU != CPU_6800) {
-        InvalidateX();	/* OPTIMIZE: rework off existing X if we can */
-        AddCodeLine("tsx");
-        Offs = AddByABX255(Offs);
-        if (Offs) {
-            AddCodeLine("ldab #$%02X", Offs);
-            AddCodeLine("abx");
-        }
-    } else {
-        /* Hard case - probably better just to go via D */
+    if ((Flags & CF_USINGX) && CPU == CPU_6800) {
         NotViaX();
-        /* OPTIMIZE: we need to deal with this case so we can do sane codegen when
-        working with X as constant */
         Internal("FIXME: g_leasp");
     }
+    if ((Flags & CF_USINGX) && Offs >= 0) {
+        int off = Offs % 255;
+        int cost = 1 + Offs / 255;
+
+        if (CPU == CPU_6303) {
+            cost += off <= 2 ? off : 3;
+        } else {
+            cost *= 3;
+            cost += off <= 1 ? 3 * off : 5;
+        }
+        if (Offs >= 255)
+            cost += 2;
+
+        if (CPU == CPU_6303 ? cost < 9 : cost <= 20) {
+            InvalidateX();	/* OPTIMIZE: can we use GenOffset type logic */
+            AddCodeLine("tsx");
+            AddByABX255(Offs);
+            if (off <= (CPU == CPU_6303 ? 2 : 1)) {
+                AddByINX(off);
+            } else {
+                AddCodeLine("ldab #$%02X", off);
+                AddCodeLine("abx");
+            }
+            return;
+        }
+        if (CPU == CPU_6303) {
+            InvalidateX();
+            AddCodeLine("tsx");
+            AddXConst(Offs, 0);
+            return;
+        }
+    }
+
+    if (CPU == CPU_6800) {
+        /* Cost of the jsr +1 */
+        if (Offs + 3 < 256) {
+            if (Offs + 3)
+                AddCodeLine("ldab #$%02X", Offs + 3);
+            else
+                AddCodeLine("clrb");
+            AddCodeLine("jsr leasp8");
+        } else {
+            AssignD(Offs + 3, 0);
+            AddCodeLine("jsr leasp");
+        }
+        return;
+    }
+
+    /* No smarter way when going via D */
+    AddCodeLine("sts @tmp1");
+    /* Because 1,sp is the top of stack vars */
+    if (Offs + 1) {
+        AssignD(Offs + 1, 0);
+        AddD("@tmp1", 0);
+    } else {
+        LoadD("@tmp1", 0);
+    }
+    if (Flags & CF_USINGX)
+        DToX();
 }
 
 /*****************************************************************************/
