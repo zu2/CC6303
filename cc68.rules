@@ -1169,3 +1169,11 @@
 	;invalid XDP
 =
 	;invalid XDP
+
+# Load the address into X when the next load replaces D.
+	ldd %1
+	xgdx ; DtoX
+	ldd %2,x
+=
+	ldx %1
+	ldd %2,x

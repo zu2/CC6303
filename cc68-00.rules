@@ -2308,3 +2308,32 @@ L%3
 =
 %1:
 	tsx
+
+# Load the stack value before loading its destination into X.
+	tsx
+	jsr pshindvx4
+	ldab $02+1,x
+	ldaa $02,x
+	jsr dopulxstd
+=
+	tsx
+	ldab $02+1,x
+	ldaa $02,x
+	ldx $04,x
+	stab 1,x
+	staa ,x
+
+	tsx
+	jsr pshindvx4
+	ldab $02+1,x
+	ldaa $02,x
+	jsr dopulx
+	stab $02+1,x
+	staa $02,x
+=
+	tsx
+	ldab $02+1,x
+	ldaa $02,x
+	ldx $04,x
+	stab $02+1,x
+	staa $02,x
