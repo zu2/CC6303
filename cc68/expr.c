@@ -472,12 +472,34 @@ static unsigned FunctionParamList (FuncDesc* Func)
             ArgSize = StructSize;
         } else {
             unsigned Flags = TypeOf (Expr.Type);
+            int UseX = 0;
+
             if ((Flags & CF_TYPEMASK) == CF_CHAR &&
                 (!Ellipsis || StructSize == SIZEOF_CHAR))
                 Flags |= CF_FORCECHAR;
             ArgSize = sizeofarg (Flags);
 
-            if (Ellipsis && CanLoadViaX (Flags, &Expr)) {
+            if (StructSize == 0 && (Flags & CF_TYPEMASK) == CF_INT &&
+                CanLoadViaX (Flags, &Expr)) {
+                switch (CPU) {
+                    case CPU_6303:
+                        UseX = ED_GetLoc (&Expr) == E_LOC_GLOBAL ||
+                               (ED_IsLocStack (&Expr) &&
+                                (ED_IsLVal (&Expr) ||
+                                 (IsTypePtr (Expr.Type) && Expr.IVal <= 0)));
+                        break;
+
+                    case CPU_6803:
+                        UseX = ED_GetLoc (&Expr) == E_LOC_GLOBAL ||
+                               (ED_IsLocStack (&Expr) &&
+                                (ED_IsLVal (&Expr) ||
+                                 (IsTypePtr (Expr.Type) && Expr.IVal <= 0 &&
+                                  Expr.IVal - StackPtr <= 255)));
+                        break;
+                }
+            }
+
+            if (UseX) {
                 LoadExprX (Flags, &Expr);
                 Flags |= CF_USINGX;
             } else {
