@@ -392,7 +392,6 @@ static unsigned FunctionParamList (FuncDesc* Func)
        we simply don't know how many arguments there are until too late. */    
     while (CurTok.Tok != TOK_RPAREN) {
 
-        unsigned Flags;
         unsigned ArgSize;
         unsigned StructSize = 0;
 
@@ -441,14 +440,10 @@ static unsigned FunctionParamList (FuncDesc* Func)
         /* If we don't have an argument spec, accept anything, otherwise
         ** convert the actual argument to the type needed.
         */
-        Flags = CF_NONE;
         if (!Ellipsis) {
 
             /* Convert the argument to the parameter type if needed */
             TypeConversion (&Expr, Param->Type);
-
-            /* If we have a prototype, chars may be pushed as chars */
-            Flags |= CF_FORCECHAR;
 
         } else {
 
@@ -464,8 +459,6 @@ static unsigned FunctionParamList (FuncDesc* Func)
             if (StructSize == 0 || StructSize > SIZEOF_LONG) {
                 Error ("Passing struct or union of size %u by value is unsupported", StructSize);
                 ED_MakeConstAbsInt (&Expr, 0);
-            } else if (StructSize == SIZEOF_CHAR) {
-                Flags |= CF_FORCECHAR;
             }
         }
 
@@ -478,16 +471,19 @@ static unsigned FunctionParamList (FuncDesc* Func)
             g_push3 (ByAddress);
             ArgSize = StructSize;
         } else {
-            /* Load the value into the primary if it is not already there */
-            if (CanLoadViaX(Flags, &Expr)) {
-                LoadExprX(Flags, &Expr);
+            unsigned Flags = TypeOf (Expr.Type);
+            if ((Flags & CF_TYPEMASK) == CF_CHAR &&
+                (!Ellipsis || StructSize == SIZEOF_CHAR))
+                Flags |= CF_FORCECHAR;
+            ArgSize = sizeofarg (Flags);
+
+            if (Ellipsis && CanLoadViaX (Flags, &Expr)) {
+                LoadExprX (Flags, &Expr);
                 Flags |= CF_USINGX;
             } else {
                 LoadExpr (Flags, &Expr);
             }
 
-            Flags |= TypeOf (Expr.Type);
-            ArgSize = sizeofarg (Flags);
             g_push (Flags, Expr.IVal);
         }
         /* Hint to the optimizer that it can optimize use of X and D */
