@@ -128,9 +128,6 @@ void F_CheckParamList (FuncDesc* D)
     Sym = D->LastParam;
     while (Sym) {
         unsigned Size = CheckedSizeOf (Sym->Type);
-        if (IsClassStruct (Sym->Type) && Size > SIZEOF_LONG) {
-            Error ("Passing struct or union of size %u by value is unsupported", Size);
-        }
         Sym->V.Offs = Offs;
         Offs += Size;
         D->ParamSize += Size;
@@ -475,6 +472,13 @@ void NewFunc (SymEntry* Func)
     */
     Param = D->SymTab->SymHead;
     while (Param && (Param->Flags & SC_PARAM) != 0) {
+
+        if (IsClassStruct (Param->Type)) {
+            unsigned Size = SizeOf (Param->Type);
+            if (Size > SIZEOF_LONG) {
+                Error ("Passing struct or union of size %u by value is unsupported", Size);
+            }
+        }
 
         /* FIXME: Underlying bug here. CvRegVarToAuto wants to convert the
            vartiable back to auto type. However it is inconsistent about
