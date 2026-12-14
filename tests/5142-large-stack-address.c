@@ -1,3 +1,8 @@
+static void store_stack_byte(char *address)
+{
+    *address = 'Y';
+}
+
 static int check_stack_write(void)
 {
     char buf[1020];
@@ -9,6 +14,10 @@ static int check_stack_write(void)
     *address = 'Z';
     if (buf[1018] != 'Z') return 18;
     if (buf[1017] != 'A' || buf[1019] != 'C') return 19;
+
+    store_stack_byte(&buf[1018]);
+    if (buf[1018] != 'Y') return 20;
+    if (buf[1017] != 'A' || buf[1019] != 'C') return 21;
     return 0;
 }
 
